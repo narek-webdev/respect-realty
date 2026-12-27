@@ -38,6 +38,7 @@ async function check(engine) {
   try {
     await page.goto(url);
     for (const width of [320, 390, 768, 1024, 1440]) {
+      await page.goto("about:blank");
       await page.setViewportSize({ width, height: 850 });
       for (const path of routes) {
         await page.goto(url + "#" + path);
@@ -98,6 +99,8 @@ async function check(engine) {
     const audit = JSON.parse(fs.readFileSync(report));
     for (const [key, c] of Object.entries(audit.categories))
       summary.push(key + " " + Math.round(c.score * 100) + "/100");
+    for (const id of ["first-contentful-paint", "largest-contentful-paint", "total-blocking-time", "cumulative-layout-shift", "total-byte-weight"])
+      summary.push(id + " " + audit.audits[id].displayValue);
     summary.push(
       Object.values(audit.audits)
         .filter((a) => a.score === 0 && a.scoreDisplayMode === "binary")

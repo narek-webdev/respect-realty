@@ -650,3 +650,10 @@ dialog[open] {
     padding: 8px;
   }
 }
+
+/* These two transparent marks use white or light gray lettering. */
+.devTile:has(img:is([src$="arm-construct.svg"], [src$="art-residence.svg"])),
+.devs img.devLogo:is([src$="arm-construct.svg"], [src$="art-residence.svg"]),
+.devHero img.devLogo:is([src$="arm-construct.svg"], [src$="art-residence.svg"]) {
+  background: #403637;
+}

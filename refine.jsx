@@ -323,8 +323,9 @@ export function Rail({ title, children, all }) {
     </section>
   );
 }
-export function Hero({ children, images }) {
+export function Hero({ children, images, mobile }) {
   const { tr } = useLocale(),
+    [ready, prepare] = useState(false),
     [slide, set] = useState(0),
     [running, run] = useState(
       () =>
@@ -334,10 +335,11 @@ export function Hero({ children, images }) {
     [busy, pause] = useState(false);
   useEffect(() => {
     if (!running || busy) return;
+    const warm = setTimeout(() => prepare(true), 4500);
     const timer = setInterval(() => {
       if (!document.hidden) set((i) => (i + 1) % images.length);
     }, 6800);
-    return () => clearInterval(timer);
+    return () => { clearTimeout(warm); clearInterval(timer); };
   }, [running, busy, images.length]);
   return (
     <div
@@ -347,10 +349,12 @@ export function Hero({ children, images }) {
         if (!e.currentTarget.contains(e.relatedTarget)) pause(false);
       }}
     >
-      {images.map((src, i) => (
+      {images.map((src, i) => (i === 0 || ready || i === slide) && (
         <img
           key={src}
           src={src}
+          srcSet={i === 0 ? mobile + " 768w, " + src + " 1600w" : undefined}
+          sizes={i === 0 ? "100vw" : undefined}
           alt=""
           className={i === slide ? "current" : ""}
           fetchPriority={i === 0 ? "high" : "low"}

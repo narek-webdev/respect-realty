@@ -500,6 +500,7 @@ function Home() {
   return (
     <>
       <Hero
+        mobile={asset("hero-small.webp")}
         images={["hero.webp", "address.webp", "millennium.webp"].map(asset)}
       >
         <h1>{tr("Ձեր ապագայի ճիշտ հասցեն")}</h1>
@@ -1753,7 +1754,14 @@ function App() {
       positions.set(last, scrollY);
       const prev = last;
       last = location.hash;
-      if (!history.state) history.replaceState({ from: prev || home }, "");
+      if (!history.state) {
+        try {
+          history.replaceState({ from: prev || home }, "");
+        } catch (error) {
+          // Safari may rate-limit history writes. Back links already have a fallback.
+          if (error.name !== "SecurityError") throw error;
+        }
+      }
       m(null);
       setHash(last);
       requestAnimationFrame(() =>
