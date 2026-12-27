@@ -70,8 +70,35 @@ async function check(engine) {
     await page.keyboard.press("Escape");
     await page.locator("dialog[open]").waitFor({ state: "hidden" });
     await page.goto(url + "#home");
+    await page.getByRole("button", { name: "Նկար 2", exact: true }).click();
+    await page.locator(".slideInfo[href='#item/address']").waitFor();
+    await page
+      .getByRole("button", { name: "Տարածաշրջան · Բոլոր շրջանները" })
+      .click();
+    const picker = page.getByRole("textbox", { name: "Որոնել · Տարածաշրջան" });
+    await picker.waitFor();
+    if (
+      await picker.evaluate(
+        (el) => getComputedStyle(el).outlineStyle !== "none",
+      )
+    )
+      fail.push(engine.name() + " input outline");
+    await page.keyboard.press("Escape");
     await page.getByRole("button", { name: "Հաջորդ · Նորակառույցներ" }).click();
     await page.getByRole("button", { name: "Նախորդ · Նորակառույցներ" }).click();
+    await page.route(/^https?:\/\/(maps\.google\.com|yandex\.com)\//, (route) =>
+      route.fulfill({ contentType: "text/html", body: "<p>Map stub</p>" }),
+    );
+    await page.goto(url + "#contact");
+    for (const [name, host] of [
+      ["Google Maps", "maps.google.com"],
+      ["Yandex Maps", "yandex.com"],
+    ]) {
+      await page.getByRole("button", { name, exact: true }).click();
+      await page.locator('iframe[src^="https://' + host + '/"]').waitFor();
+    }
+    await page.getByRole("button", { name: "Փակել քարտեզը" }).click();
+    await page.locator("iframe").waitFor({ state: "detached" });
   } finally {
     summary.push(engine.name() + ": " + count + " page and viewport checks");
     await browser.close();
@@ -99,7 +126,13 @@ async function check(engine) {
     const audit = JSON.parse(fs.readFileSync(report));
     for (const [key, c] of Object.entries(audit.categories))
       summary.push(key + " " + Math.round(c.score * 100) + "/100");
-    for (const id of ["first-contentful-paint", "largest-contentful-paint", "total-blocking-time", "cumulative-layout-shift", "total-byte-weight"])
+    for (const id of [
+      "first-contentful-paint",
+      "largest-contentful-paint",
+      "total-blocking-time",
+      "cumulative-layout-shift",
+      "total-byte-weight",
+    ])
       summary.push(id + " " + audit.audits[id].displayValue);
     summary.push(
       Object.values(audit.audits)

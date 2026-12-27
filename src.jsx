@@ -107,7 +107,13 @@ const data = [
     area,
     rooms,
     ...profiles[id],
-    cardImage: {opus:"opus-card.webp",gyur:"gyur-card.jpg",antar:"antar-card.jpg",firdus:"firdus-card.webp"}[id]||img,
+    cardImage:
+      {
+        opus: "opus-card.webp",
+        gyur: "gyur-card.jpg",
+        antar: "antar-card.jpg",
+        firdus: "firdus-card.webp",
+      }[id] || img,
     ...(type
       ? {
           kind: "Բնակարան",
@@ -464,7 +470,11 @@ function Card({ p }) {
     <article>
       <a href={linkTo(p)}>
         <div className="thumb">
-          <img loading="lazy" src={asset(p.cardImage||p.img)} alt={tr(p.title)} />
+          <img
+            loading="lazy"
+            src={asset(p.cardImage || p.img)}
+            alt={tr(p.title)}
+          />
           {p.type > 0 && <span>{tr(heads[p.type])}</span>}
         </div>
         <div className="copy">
@@ -495,13 +505,37 @@ function Grid({ items }) {
     </div>
   );
 }
+function showLocation() {
+  const panel = document.getElementById("location");
+  panel?.scrollIntoView({ block: "center" });
+  panel?.querySelector("button")?.focus({ preventScroll: true });
+}
 function Home() {
   const { tr } = useLocale();
   return (
     <>
       <Hero
         mobile={asset("hero-small.webp")}
-        images={["hero.webp", "address.webp", "millennium.webp"].map(asset)}
+        slides={[
+          {
+            src: asset("hero.webp"),
+            title: tr("Նորակառույցներ"),
+            subtitle:
+              data.filter((p) => !p.type).length +
+              " " +
+              tr("նախագիծ մեր ցանկում"),
+            href: href(),
+          },
+          ...["address", "millennium"].map((id) => {
+            const p = projectById(id);
+            return {
+              src: asset(p.img),
+              title: tr(p.title),
+              subtitle: tr(p.address),
+              href: linkTo(p),
+            };
+          }),
+        ]}
       >
         <h1>{tr("Ձեր ապագայի ճիշտ հասցեն")}</h1>
         <SearchBar />
@@ -803,22 +837,10 @@ function Detail({ p }) {
             <Like p={p} />
           </div>
           <h1>{tr(p.title)}</h1>
-          <a
-            className="address"
-            target="_blank"
-            rel="noreferrer"
-            href={
-              "https://yandex.com/maps/?text=" +
-              encodeURIComponent(
-                (p.place === "Դիլիջան" ? tr(p.place) : tr("Երևան")) +
-                  " " +
-                  (p.verifiedAddress || p.place),
-              )
-            }
-          >
+          <button type="button" className="address" onClick={showLocation}>
             <MapPin />
             {tr(p.place)}, {tr(p.address)}
-          </a>
+          </button>
           {p.price ? (
             <>
               <h2>{money(p.price, p.type)}</h2>
@@ -1568,17 +1590,14 @@ function Service({ route }) {
                   <Mail />
                   respectrealtygroup@gmail.com
                 </a>
-                <a
-                  target="_blank"
-                  rel="noreferrer"
-                  href={
-                    "https://yandex.com/maps/?text=" +
-                    encodeURIComponent(tr("Երևան Կարապետ Ուլնեցի 58/10Բ"))
-                  }
+                <button
+                  type="button"
+                  className="address"
+                  onClick={showLocation}
                 >
                   <MapPin />
                   {tr("Կարապետ Ուլնեցի 58/10Բ")}
-                </a>
+                </button>
                 <button className="primary" onClick={() => open("request")}>
                   {tr("Թողնել հաղորդագրություն")}
                 </button>
@@ -1634,6 +1653,11 @@ function Service({ route }) {
             )}
           </div>
         </div>
+      )}
+      {contact && (
+        <MapPanel
+          p={{ place: "Երևան", verifiedAddress: "Կարապետ Ուլնեցի 58/10Բ" }}
+        />
       )}
       {ren && (
         <>
@@ -1728,7 +1752,7 @@ const demoQueries = searches.map(([title, filters]) => ({
 }));
 const demoCatalog = catalog.map((p) => ({
   ...p,
-  thumb: asset(p.cardImage||p.img),
+  thumb: asset(p.cardImage || p.img),
   link: linkTo(p),
 }));
 function App() {
@@ -1747,6 +1771,13 @@ function App() {
     document.title = (title || tr("Անշարժ գույք")) + " · Respect Realty";
   }, [hash, prefs.lang]);
   effect(() => {
+    const keyboard = (event) => {
+      if (event.key === "Tab" || event.key.startsWith("Arrow"))
+        document.documentElement.classList.add("keyNav");
+    };
+    const pointer = () => document.documentElement.classList.remove("keyNav");
+    document.addEventListener("keydown", keyboard, true);
+    document.addEventListener("pointerdown", pointer, true);
     history.scrollRestoration = "manual";
     const positions = new Map();
     let last = location.hash;
@@ -1769,7 +1800,11 @@ function App() {
       );
     }
     addEventListener("hashchange", change);
-    return () => removeEventListener("hashchange", change);
+    return () => {
+      document.removeEventListener("keydown", keyboard, true);
+      document.removeEventListener("pointerdown", pointer, true);
+      removeEventListener("hashchange", change);
+    };
   }, []);
   const open = (kind, p) => m({ kind, p }),
     close = () => m(null);

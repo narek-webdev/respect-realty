@@ -113,10 +113,20 @@ assert.deepEqual(
 assert.ok(html("#list?type=1&max=222").includes("Հանել գնի սահմանը"));
 assert.ok(html("#list?code=%23C1-02").includes("#apartment/c1-02"));
 assert.ok(html("#list?code=unknown").includes("Համապատասխան արդյունք չկա"));
-for (const path of ["item/opus", "item/2791", "item/636", "apartment/c1-02"]) {
+for (const path of [
+  "item/opus",
+  "item/2791",
+  "item/636",
+  "apartment/c1-02",
+  "contact",
+]) {
   const view = html("#" + path);
   assert.ok(
-    view.includes("google.com/maps/search/") && !view.includes("<iframe"),
+    view.includes("google.com/maps/search/") &&
+      view.includes("yandex.com/maps/") &&
+      view.includes("Yandex Maps") &&
+      view.includes("Google Maps") &&
+      !view.includes("<iframe"),
   );
 }
 for (const path of ["calc", "calc/2791", "calc/c1-02"]) {

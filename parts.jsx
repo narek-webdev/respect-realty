@@ -5,13 +5,43 @@ import { schedule } from "./market.js";
 
 export function MapPanel({ p }) {
   const { tr, lang } = useLocale();
-  const [open, set] = useState(false);
+  const [provider, setProvider] = useState(null);
   const label = tr(p.verifiedAddress || p.place);
+  const city = p.place === "Դիլիջան" ? p.place : "Երևան";
   const q = encodeURIComponent(
-    (p.place === "Դիլիջան" ? tr(p.place) + "," : tr("Երևան,")) + " " + label,
+    [city, p.verifiedAddress || p.place]
+      .filter((v, i, a) => a.indexOf(v) === i)
+      .join(", "),
   );
+  const zoom = p.verifiedAddress ? 16 : 13;
+  const maps = [
+    {
+      name: "Google Maps",
+      url: "https://www.google.com/maps/search/?api=1&query=" + q,
+      embed:
+        "https://maps.google.com/maps?q=" +
+        q +
+        "&hl=" +
+        lang +
+        "&z=" +
+        zoom +
+        "&output=embed",
+    },
+    {
+      name: "Yandex Maps",
+      url: "https://yandex.com/maps/?text=" + q,
+      embed:
+        "https://yandex.com/map-widget/v1/?mode=search&text=" +
+        q +
+        "&lang=" +
+        { hy: "hy_AM", ru: "ru_RU", en: "en_US" }[lang] +
+        "&z=" +
+        zoom,
+    },
+  ];
+  const active = maps.find((m) => m.name === provider);
   return (
-    <section className="mapBlock">
+    <section className="mapBlock" id="location">
       <div className="mapHead">
         <div>
           <h2>
@@ -25,38 +55,41 @@ export function MapPanel({ p }) {
                 )}
           </p>
         </div>
-        <div className="mapActions">
-          <button
-            className="outline"
-            aria-expanded={open}
-            onClick={() => set(!open)}
-          >
-            {open ? tr("Փակել քարտեզը") : tr("Ցույց տալ քարտեզը")}
-          </button>
-          <a
-            className="wine"
-            href={"https://www.google.com/maps/search/?api=1&query=" + q}
-            target="_blank"
-            rel="noreferrer"
-          >
-            Google Maps <ExternalLink />
-          </a>
+        <div className="mapChoices">
+          {maps.map((m) => (
+            <div key={m.name}>
+              <button
+                type="button"
+                aria-expanded={provider === m.name}
+                onClick={() => setProvider(provider === m.name ? null : m.name)}
+              >
+                {m.name}
+              </button>
+              <a
+                href={m.url}
+                target="_blank"
+                rel="noreferrer"
+                aria-label={m.name + " · " + tr("Բացել նոր ներդիրում")}
+                title={tr("Բացել նոր ներդիրում")}
+              >
+                <ExternalLink />
+              </a>
+            </div>
+          ))}
         </div>
       </div>
-      {open && (
-        <iframe
-          title={tr("Քարտեզ ·") + " " + label}
-          referrerPolicy="no-referrer-when-downgrade"
-          src={
-            "https://maps.google.com/maps?q=" +
-            q +
-            "&hl=" +
-            lang +
-            "&z=" +
-            (p.verifiedAddress ? 16 : 13) +
-            "&output=embed"
-          }
-        />
+      {active && (
+        <>
+          <iframe
+            key={provider}
+            title={active.name + " · " + label}
+            referrerPolicy="strict-origin-when-cross-origin"
+            src={active.embed}
+          />
+          <button className="wine" onClick={() => setProvider(null)}>
+            {tr("Փակել քարտեզը")}
+          </button>
+        </>
       )}
     </section>
   );

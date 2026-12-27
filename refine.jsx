@@ -323,68 +323,123 @@ export function Rail({ title, children, all }) {
     </section>
   );
 }
-export function Hero({ children, images, mobile }) {
-  const { tr } = useLocale(),
-    [ready, prepare] = useState(false),
-    [slide, set] = useState(0),
-    [running, run] = useState(
-      () =>
-        typeof window !== "undefined" &&
-        !window.matchMedia("(prefers-reduced-motion: reduce)").matches,
-    ),
-    [busy, pause] = useState(false);
+export function Hero({ children, slides, mobile }) {
+  const { tr } = useLocale();
+  const [slide, set] = useState(0),
+    [ready, prepare] = useState(false);
+  const [running, run] = useState(
+    () =>
+      typeof window !== "undefined" &&
+      !window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+  );
+  const count = slides.length;
+  const start = useRef(null);
+  const jump = (i) => {
+    prepare(true);
+    set((i + count) % count);
+  };
   useEffect(() => {
-    if (!running || busy) return;
-    const warm = setTimeout(() => prepare(true), 4500);
+    const query = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const change = () => run(!query.matches);
+    query.addEventListener("change", change);
+    return () => query.removeEventListener("change", change);
+  }, []);
+  useEffect(() => {
+    if (!running) return;
+    const warm = setTimeout(() => prepare(true), 2800);
     const timer = setInterval(() => {
-      if (!document.hidden) set((i) => (i + 1) % images.length);
-    }, 6800);
-    return () => { clearTimeout(warm); clearInterval(timer); };
-  }, [running, busy, images.length]);
+      if (!document.hidden) set((i) => (i + 1) % count);
+    }, 7500);
+    return () => {
+      clearTimeout(warm);
+      clearInterval(timer);
+    };
+  }, [running, count, slide]);
   return (
     <div
       className="hero showcase"
-      onFocus={() => pause(true)}
-      onBlur={(e) => {
-        if (!e.currentTarget.contains(e.relatedTarget)) pause(false);
+      data-running={running}
+      onTouchStart={(e) => {
+        start.current =
+          e.touches.length === 1 &&
+          !e.target.closest("button,input,a,select,.searchbox")
+            ? e.touches[0]
+            : null;
+      }}
+      onTouchEnd={(e) => {
+        if (!start.current) return;
+        const dx = e.changedTouches[0].clientX - start.current.clientX,
+          dy = e.changedTouches[0].clientY - start.current.clientY;
+        start.current = null;
+        if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.5)
+          jump(slide - Math.sign(dx));
       }}
     >
-      {images.map((src, i) => (i === 0 || ready || i === slide) && (
-        <img
-          key={src}
-          src={src}
-          srcSet={i === 0 ? mobile + " 768w, " + src + " 1600w" : undefined}
-          sizes={i === 0 ? "100vw" : undefined}
-          alt=""
-          className={i === slide ? "current" : ""}
-          fetchPriority={i === 0 ? "high" : "low"}
-          loading={i === 0 ? "eager" : "lazy"}
-        />
-      ))}
+      <div className="scenery" aria-hidden="true">
+        {slides.map(
+          ({ src }, i) =>
+            (i === 0 || ready) && (
+              <img
+                key={src}
+                src={src}
+                alt=""
+                srcSet={
+                  i === 0 ? mobile + " 768w, " + src + " 1600w" : undefined
+                }
+                sizes={i === 0 ? "100vw" : undefined}
+                className={i === slide ? "current" : ""}
+                fetchPriority={i === 0 ? "high" : "low"}
+              />
+            ),
+        )}
+      </div>
       <div className="wrap">{children}</div>
-      <div className="slideNav">
-        {images.map((s, i) => (
-          <button
-            type="button"
-            key={s}
-            aria-pressed={slide === i}
-            aria-label={tr("Նկար") + " " + (i + 1)}
-            onClick={() => {
-              run(false);
-              set(i);
-            }}
-          />
-        ))}
-        <button
-          type="button"
-          aria-label={tr(running ? "Դադարեցնել" : "Շարունակել")}
-          onClick={() => {
-            pause(false);
-            run(!running);
+      <div className="heroFoot">
+        <a
+          className="slideInfo"
+          href={slides[slide].href}
+          onFocus={(e) => {
+            if (e.target.matches(":focus-visible")) run(false);
           }}
         >
-          {running ? <Pause /> : <Play />}
-        </button>
+          <span key={slide}>
+            <strong>{slides[slide].title}</strong>
+            <small>{slides[slide].subtitle}</small>
+          </span>
+          <ChevronRight />
+        </a>
+        <div className="slideNav">
+          <button
+            type="button"
+            aria-label={tr("Նախորդ") + " · " + tr("Նկար")}
+            onClick={() => jump(slide - 1)}
+          >
+            <ChevronLeft />
+          </button>
+          {slides.map(({ src }, i) => (
+            <button
+              type="button"
+              key={src}
+              aria-pressed={slide === i}
+              aria-label={tr("Նկար") + " " + (i + 1)}
+              onClick={() => jump(i)}
+            />
+          ))}
+          <button
+            type="button"
+            aria-label={tr("Հաջորդ") + " · " + tr("Նկար")}
+            onClick={() => jump(slide + 1)}
+          >
+            <ChevronRight />
+          </button>
+          <button
+            type="button"
+            aria-label={tr(running ? "Դադարեցնել" : "Շարունակել")}
+            onClick={() => run(!running)}
+          >
+            {running ? <Pause /> : <Play />}
+          </button>
+        </div>
       </div>
     </div>
   );
