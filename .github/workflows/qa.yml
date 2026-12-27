@@ -1,0 +1,31 @@
+name: Browser QA
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [qa.cjs]
+permissions:
+  contents: read
+jobs:
+  browsers:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - run: npm ci && npm test && npm run build
+      - name: Install test tools in temporary directory
+        run: |
+          npm install --no-audit --no-fund --prefix "$RUNNER_TEMP/qa" playwright@1.56.1 lighthouse@12.8.2
+          "$RUNNER_TEMP/qa/node_modules/.bin/playwright" install --with-deps chromium firefox webkit
+      - name: Browser checks and Lighthouse
+        run: |
+          python3 -m http.server 4187 --bind 127.0.0.1 --directory dist >/dev/null 2>&1 &
+          server=$!
+          trap 'kill "$server"' EXIT
+          export NODE_PATH="$RUNNER_TEMP/qa/node_modules"
+          node qa.cjs
