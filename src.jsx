@@ -1,3 +1,6 @@
+import { Picker, Advanced, Rail, Hero } from "./refine.jsx";
+import { moreProjects, labels, values, rangeError } from "./catalog.js";
+const asset = (name) => "img/" + name;
 import { searches } from "./analytics.js";
 import {
   Locale,
@@ -104,8 +107,19 @@ const data = [
     area,
     rooms,
     ...profiles[id],
+    cardImage: {opus:"opus-card.webp",gyur:"gyur-card.jpg",antar:"antar-card.jpg",firdus:"firdus-card.webp"}[id]||img,
+    ...(type
+      ? {
+          kind: "Բնակարան",
+          baths: 1,
+          fresh: type === 1 ? "Այո" : "Ոչ",
+          building: type === 1 ? "Մոնոլիտ" : "Քարե",
+          floors: type === 1 ? 16 : 1,
+        }
+      : { verifiedAddress: profiles[id]?.address || address }),
   }),
 );
+data.push(...moreProjects);
 const projectById = (id) => data.find((p) => p.id === id && !p.type);
 const apartments = units.map((u) => {
   const project = projectById(u.project),
@@ -114,6 +128,7 @@ const apartments = units.map((u) => {
     ...project,
     ...plan,
     ...u,
+    kind: "Բնակարան",
     title: project.title + " · " + u.code,
     type: 0,
   };
@@ -160,6 +175,13 @@ function Shell({ children }) {
   const { saved, open } = useApp();
   return (
     <>
+      <button
+        type="button"
+        className="skipLink"
+        onClick={() => document.getElementById("content")?.focus()}
+      >
+        {tr("Անցնել բովանդակությանը")}
+      </button>
       <header>
         <div className="wrap bar">
           {logo}
@@ -196,7 +218,11 @@ function Shell({ children }) {
           </div>
         </div>
       </header>
-      <main>{children}</main>
+      <main>
+        <div id="content" tabIndex={-1}>
+          {children}
+        </div>
+      </main>
       <footer>
         <div className="wrap foot">
           {logo}
@@ -240,7 +266,7 @@ function Shell({ children }) {
     </>
   );
 }
-function Modal({ close, title, children, big, viewer }) {
+function Modal({ close, title, children, big, viewer, filters }) {
   const { tr } = useLocale();
   const ref = useRef();
   effect(() => {
@@ -250,7 +276,10 @@ function Modal({ close, title, children, big, viewer }) {
   }, []);
   return (
     <dialog
-      className={viewer ? "viewer" : big ? "big" : ""}
+      aria-label={title}
+      className={
+        filters ? "filterDialog" : viewer ? "viewer" : big ? "big" : ""
+      }
       ref={ref}
       onCancel={close}
       onClick={(e) => e.target === ref.current && close()}
@@ -271,8 +300,13 @@ function SearchBar({ initial = {}, compact = false }) {
   const { tr, symbol, display, base } = useLocale();
   const [f, set] = state(initial),
     [more, show] = state(false),
-    [draft, edit] = state({}),
+    [draft, changeDraft] = state({}),
+    [error, fail] = state(""),
     type = +f.type || 0;
+  const edit = (v) => {
+    changeDraft(v);
+    fail("");
+  };
   const budgets = useRef({});
   // The URL and each market's draft always keep the original listing currency.
   // Include an item when the user enters its displayed (rounded) price.
@@ -284,7 +318,7 @@ function SearchBar({ initial = {}, compact = false }) {
         p.type === type &&
         p.price &&
         Number(display(p.price, type)) === Number(value)
-          ? Math.max(max, p.price)
+          ? p.price
           : max,
       original,
     );
@@ -292,55 +326,33 @@ function SearchBar({ initial = {}, compact = false }) {
   }
   function switchMarket(i) {
     if (i === type) return;
-    budgets.current[type] = f.max;
-    set({ type: i, place: f.place || "", max: budgets.current[i] ?? "" });
+    budgets.current[type] = f;
+    fail("");
+    set({ ...budgets.current[i], type: i, place: f.place || "", code: "" });
   }
   function submit(e) {
     e.preventDefault();
-    const next = cleanFilters(more ? draft : f, catalog);
+    const raw = more ? draft : f;
+    if (
+      !raw.code?.trim() &&
+      [
+        ...e.currentTarget.querySelectorAll(more ? "dialog input" : "input"),
+      ].some((el) => el.validity.badInput)
+    )
+      return fail("Մուտքագրեք զրո կամ դրական թիվ։");
+    if (rangeError(raw)) return fail(rangeError(raw));
+    fail("");
+    const next = cleanFilters(raw, catalog);
     set(next);
     show(false);
     location.hash = href(next.type ?? type, next);
   }
-  const input = (o, update, k, label, opts) => (
-    <label>
-      {label}
-      {opts ? (
-        <span className="select">
-          <select
-            value={o[k] || ""}
-            onChange={(e) => update({ ...o, [k]: e.target.value })}
-          >
-            <option value="">{tr("Բոլորը")}</option>
-            {opts.map((a) => (
-              <option key={a} value={a}>
-                {tr(a)}
-              </option>
-            ))}
-          </select>
-          <ChevronDown />
-        </span>
-      ) : (
-        <input
-          value={k === "max" ? display(o[k], type) : o[k] || ""}
-          onChange={(e) =>
-            update({
-              ...o,
-              [k]: k === "max" ? budget(e.target.value) : e.target.value,
-            })
-          }
-          type={k === "code" ? "text" : "number"}
-          step={k === "max" ? "any" : k === "area" ? ".01" : undefined}
-          min="0"
-          placeholder={k === "code" ? "2791 / C1-02" : "0"}
-        />
-      )}
-    </label>
-  );
   return (
     <form
       className={"searchbox " + (compact ? "compact" : "")}
+      noValidate
       onSubmit={submit}
+      onChange={() => fail("")}
     >
       <div className="mobMarket">
         <button
@@ -377,22 +389,15 @@ function SearchBar({ initial = {}, compact = false }) {
         })}
       </div>
       <div className="controls">
-        <div className="loc">
-          <MapPin />
-          <select
-            aria-label={tr("Տեղանք")}
-            value={f.place || ""}
-            onChange={(e) => set({ ...f, code: "", place: e.target.value })}
-          >
-            <option value="">{tr("Բոլոր շրջանները")}</option>
-            {[...new Set(data.map((p) => p.place)), "Աջափնյակ"].map((v) => (
-              <option key={v} value={v}>
-                {tr(v)}
-              </option>
-            ))}
-          </select>
-          <ChevronDown />
-        </div>
+        <Picker
+          quick
+          field="place"
+          value={f.place}
+          change={(place) => {
+            fail("");
+            set({ ...f, code: "", place });
+          }}
+        />
         <div className="price">
           <span>{symbol(type)}</span>
           <input
@@ -421,55 +426,32 @@ function SearchBar({ initial = {}, compact = false }) {
         >
           <SlidersHorizontal />
           {tr("Ֆիլտրեր")}{" "}
-          {["rooms", "area", "code", "project"].filter((k) => f[k]).length ||
-            ""}
+          {Object.keys(labels).filter(
+            (k) => k !== "place" && k !== "max" && f[k],
+          ).length || ""}
         </button>
         <button className="find">
           <Search />
           {tr("Որոնել")}
         </button>
       </div>
+      {!more && error && <p role="alert">{tr(error)}</p>}
       {more && (
-        <Modal title={tr("Բոլոր ֆիլտրերը")} close={() => show(false)}>
-          <div className="fields">
-            {!type &&
-              input(
-                draft,
-                edit,
-                "project",
-                tr("Նախագիծ"),
-                data.filter((p) => !p.type).map((p) => p.title),
-              )}
-            {input(draft, edit, "code", tr("Գույքի կոդ"))}
-            {normalizeCode(draft.code) && (
-              <small>
-                {tr("Կոդով որոնելիս մյուս պայմանները չեն կիրառվում։")}
-              </small>
-            )}
-            {input(draft, edit, "rooms", tr("Սենյակներ"), ["1", "2", "3", "4"])}
-            {input(draft, edit, "area", tr("Նվազագույն մակերես, մ²"))}
-            {input(
-              draft,
-              edit,
-              "max",
-              type === 2
-                ? tr("Առավելագույն վարձ") + ", " + symbol(type)
-                : tr("Առավելագույն գին,") + " " + symbol(type),
-            )}
-          </div>
-          <div className="row">
-            <button
-              type="button"
-              onClick={() =>
-                edit({ type, ...(f.view ? { view: f.view } : {}) })
-              }
-            >
-              {tr("Մաքրել")}
-            </button>
-            <button className="primary" type="submit">
-              {tr("Կիրառել")}
-            </button>
-          </div>
+        <Modal
+          filters
+          title={tr("Բոլոր ֆիլտրերը")}
+          close={() => {
+            show(false);
+            fail("");
+          }}
+        >
+          <Advanced
+            draft={draft}
+            edit={edit}
+            error={error}
+            budget={budget}
+            qty={results(data, apartments, cleanFilters(draft, catalog)).length}
+          />
         </Modal>
       )}
     </form>
@@ -482,7 +464,7 @@ function Card({ p }) {
     <article>
       <a href={linkTo(p)}>
         <div className="thumb">
-          <img loading="lazy" src={"img/" + p.img} alt={tr(p.title)} />
+          <img loading="lazy" src={asset(p.cardImage||p.img)} alt={tr(p.title)} />
           {p.type > 0 && <span>{tr(heads[p.type])}</span>}
         </div>
         <div className="copy">
@@ -517,20 +499,20 @@ function Home() {
   const { tr } = useLocale();
   return (
     <>
-      <div className="hero">
-        <div className="wrap">
-          <h1>{tr("Ձեր ապագայի ճիշտ հասցեն")}</h1>
-          <SearchBar />
-        </div>
-      </div>
+      <Hero
+        images={["hero.webp", "address.webp", "millennium.webp"].map(asset)}
+      >
+        <h1>{tr("Ձեր ապագայի ճիշտ հասցեն")}</h1>
+        <SearchBar />
+      </Hero>
       <div className="wrap group">
-        <div className="row">
-          <h2>{tr("Նորակառույցներ")}</h2>
-          <a href={href()}>
-            {tr("Տեսնել բոլորը")} <ChevronRight />
-          </a>
-        </div>
-        <Grid items={data.slice(0, 4)} />
+        <Rail title={tr("Նորակառույցներ")} all={href()}>
+          {data
+            .filter((p) => !p.type)
+            .map((p) => (
+              <Card key={p.id} p={p} />
+            ))}
+        </Rail>
         <div className="shortcuts">
           <a href="#developers">
             <Building2 />
@@ -544,7 +526,29 @@ function Home() {
         <div className="row">
           <h2>{tr("Վաճառք և վարձակալություն")}</h2>
         </div>
-        <Grid items={data.slice(4)} />
+        <Grid items={data.filter((p) => p.type)} />
+        <Rail title={tr("Կառուցապատողներ")} all="#developers">
+          {developers.map((d) => (
+            <a className="devTile" key={d.id} href={"#developer/" + d.id}>
+              <img src={asset(d.logo)} loading="lazy" alt={d.title} />
+            </a>
+          ))}
+        </Rail>
+        <div className="workCall">
+          <img loading="lazy" src={asset("rhome.webp")} alt="" />
+          <div>
+            <h2>{tr("Վերանորոգում")}</h2>
+            <p>
+              {tr(
+                "Նյութերի ընտրությունից մինչև վերջնական հարդարում՝ մեկ թիմի հետ։",
+              )}
+            </p>
+            <a className="primary" href="#renovation">
+              {tr("Դիտել ծառայությունը")}
+              <ChevronRight />
+            </a>
+          </div>
+        </div>
       </div>
     </>
   );
@@ -552,6 +556,7 @@ function Home() {
 function Alternatives({ f }) {
   const { tr } = useLocale();
   const keys = {
+    ...Object.fromEntries(Object.entries(labels).map(([k, v]) => [k, tr(v)])),
     max: tr("գնի սահմանը"),
     place: tr("շրջանի պայմանը"),
     rooms: tr("սենյակների թիվը"),
@@ -644,21 +649,37 @@ function List({ f, favorites }) {
             </div>
           )}
           <div className="chips">
-            {Object.entries({
-              project: "",
-              place: "",
-              rooms: tr("սենյակ"),
-              max: type === 2 ? tr("առավելագույն վարձ") : tr("առավելագույնը"),
-              area: tr("մ²-ից"),
-              code: tr("կոդ"),
-            }).map(
-              ([k, v]) =>
-                (f[k] || f[k] === 0) && (
-                  <a key={k} href={href(type, { ...f, [k]: "" })}>
-                    {k === "max" ? money(+f[k], type) : tr(f[k])} {v}
+            {Object.entries(labels).flatMap(([k, label]) =>
+              values(f[k]).map((v) => {
+                const caption =
+                  k === "max" && type === 2 ? "Առավելագույն վարձ" : label;
+                const text = ["max", "min"].includes(k)
+                  ? money(+v, type)
+                  : tr(v);
+                return (
+                  <a
+                    key={k + v}
+                    aria-label={tr("Հանել") + " · " + tr(caption) + " " + text}
+                    href={href(type, {
+                      ...f,
+                      [k]: values(f[k])
+                        .filter((x) => x !== v)
+                        .join("|"),
+                    })}
+                  >
+                    {tr(caption)} · {text}
                     <X />
                   </a>
-                ),
+                );
+              }),
+            )}
+            {Object.keys(labels).some((k) => f[k]) && (
+              <a
+                className="clearFilters"
+                href={href(type, f.view ? { view: f.view } : {})}
+              >
+                {tr("Մաքրել")}
+              </a>
             )}
           </div>
         </>
@@ -672,7 +693,7 @@ function List({ f, favorites }) {
             !type &&
             !code &&
             f.view !== "units" &&
-            (f.rooms || f.area || f.max)
+            (f.rooms || f.area || f.max || f.areaMax || f.min || f.kind)
               ? " " + tr("· Ըստ բնակարանների տվյալների")
               : ""}
           </p>
@@ -788,7 +809,9 @@ function Detail({ p }) {
             href={
               "https://yandex.com/maps/?text=" +
               encodeURIComponent(
-                tr("Երևան") + " " + (p.verifiedAddress || p.place),
+                (p.place === "Դիլիջան" ? tr(p.place) : tr("Երևան")) +
+                  " " +
+                  (p.verifiedAddress || p.place),
               )
             }
           >
@@ -803,6 +826,28 @@ function Detail({ p }) {
                 {p.type === 1
                   ? money(p.price / p.area, p.type) + "/" + tr("մ²")
                   : tr("Վճարման ժամկետը ճշտել")}
+              </p>
+              <dl className="facts">
+                {[
+                  ["Շինության տիպ", tr(p.building)],
+                  ["Սանհանգույցներ", p.baths],
+                  ["Նորակառույց", tr(p.fresh)],
+                  ["Շենքի հարկերի քանակ", p.floors],
+                  ["Պատշգամբ", tr("Ճշտել")],
+                  ["Վերանորոգում", tr("Ճշտել")],
+                ].map(([key, val]) => (
+                  <div key={key}>
+                    <dt>{tr(key)}</dt>
+                    <dd>{val}</dd>
+                  </div>
+                ))}
+              </dl>
+              <p>
+                {tr(
+                  p.type === 1
+                    ? "Ռուբինյանց փողոցի բնակարանը գտնվում է Ավանում՝ առօրյա ծառայությունների մոտ։"
+                    : "Վերին Ատառայինի լուսավոր բնակարանը հանգիստ հատվածում է և ունի երկու սենյակ։",
+                )}
               </p>
             </>
           ) : (
@@ -819,7 +864,7 @@ function Detail({ p }) {
                   {tr("Նախատեսվող ավարտը՝")} {p.year} {tr("թ․")}
                 </strong>
               )}
-              {tr(p.summary)}
+              {tr("Կառուցման փուլում")} · {tr(p.summary || p.address)}
             </p>
           )}
           <button className="primary" onClick={() => open("request", p)}>
@@ -875,17 +920,26 @@ function Calc({ p }) {
     [f, set] = state([p?.price ?? 10000000, 0, 12, 10]);
   const [price, down, rate, years] = f.map(Number),
     loan = price - down;
-  const valid =
-    f.every((v) => v !== "" && Number.isFinite(+v)) &&
-    price <= 1e14 &&
-    loan > 0 &&
-    Number(display(price, type)) > Number(display(down, type)) &&
-    down >= 0 &&
-    rate >= 0 &&
-    rate <= 100 &&
-    years > 0 &&
-    years <= 50 &&
-    Number.isInteger(years);
+  const issue = !f.every((v) => v !== "" && Number.isFinite(+v))
+    ? 0
+    : price <= 0 || price > 1e14
+      ? 1
+      : down < 0 ||
+          loan <= 0 ||
+          Number(display(price, type)) <= Number(display(down, type))
+        ? 2
+        : rate < 0 || rate > 100
+          ? 3
+          : years < 1 || years > 50 || !Number.isInteger(years)
+            ? 4
+            : -1;
+  const messages = [
+    "Լրացրեք հաշվիչի բոլոր դաշտերը։",
+    "Գույքի գինը պետք է դրական լինի և չգերազանցի հաշվիչի սահմանաչափը։",
+    "Կանխավճարը պետք է լինի զրո կամ դրական թիվ՝ գույքի գնից փոքր։",
+    "Տարեկան տոկոսադրույքը պետք է լինի 0–100%։",
+    "Վարկի ժամկետը նշեք ամբողջ տարիներով՝ 1-ից 50։",
+  ];
   return (
     <div className="wrap page">
       <Back fallback={p ? linkTo(p) : home} />
@@ -932,7 +986,7 @@ function Calc({ p }) {
           {tr("բնակարանին։ Նախագծի մեկնարկային գինը ճշտեք կառուցապատողից։")}
         </p>
       )}
-      {valid ? (
+      {issue < 0 ? (
         <Payments
           loan={loan}
           type={type}
@@ -942,11 +996,7 @@ function Calc({ p }) {
           rate={rate}
         />
       ) : (
-        <p role="alert">
-          {tr(
-            "Ստուգեք տվյալները։ Կանխավճարը պետք է փոքր լինի գնից, ժամկետը՝ 1–50 ամբողջ տարի, տոկոսադրույքը՝ 0–100%։",
-          )}
-        </p>
+        <p role="alert">{tr(messages[issue])}</p>
       )}
     </div>
   );
@@ -954,17 +1004,59 @@ function Calc({ p }) {
 function Request({ p, owner }) {
   const { tr } = useLocale();
   const [done, finish] = state(false);
+  const [problem, setProblem] = state(null);
+  function validate(e) {
+    e.preventDefault();
+    for (const input of e.currentTarget.elements) {
+      if (!input.matches("input,textarea,select")) continue;
+      const label = input.closest("label").firstChild.textContent.trim();
+      let msg = "";
+      if (input.required && !input.value.trim()) msg = "Այս դաշտը պարտադիր է։";
+      else if (
+        input.type === "tel" &&
+        !/^[+]?\d{8,15}$/.test(input.value.replace(/[ ()-]/g, ""))
+      )
+        msg = "Գրեք 8–15 թվանշան, օրինակ՝ +374 91 123456։";
+      else if (
+        input.type === "file" &&
+        Array.from(input.files).some((f) => !f.type.startsWith("image/"))
+      )
+        msg = "Ընտրեք միայն նկարներ։";
+      else if (input.type === "number" && !input.validity.valid)
+        msg =
+          input.min === "0"
+            ? "Գրեք ամբողջ թիվ՝ սկսած զրոյից։"
+            : "Գրեք դրական թիվ՝ նշված ճշտությամբ։";
+      if (msg) {
+        input.setAttribute("aria-invalid", "true");
+        input.setAttribute("aria-describedby", "request-error");
+        setProblem([label, msg]);
+        input.focus();
+        input.scrollIntoView({ block: "center" });
+        return;
+      }
+    }
+    finish(true);
+  }
   return done ? (
     <p role="status">
       {tr("Փորձնական ձևը լրացված է։ Տվյալներ չեն ուղարկվել։")}
     </p>
   ) : (
     <form
-      onSubmit={(e) => {
-        e.preventDefault();
-        finish(true);
+      noValidate
+      onSubmit={validate}
+      onInput={(e) => {
+        e.target.removeAttribute("aria-invalid");
+        e.target.removeAttribute("aria-describedby");
+        setProblem(null);
       }}
     >
+      {problem && (
+        <p id="request-error" role="alert">
+          {problem[0]} · {tr(problem[1])}
+        </p>
+      )}
       <p>{tr("Նախատիպ․ հայտը չի ուղարկվում գործակալությանը։")}</p>
       {owner && <OwnerFields />}
       <label>
@@ -976,7 +1068,7 @@ function Request({ p, owner }) {
         <input
           required
           type="tel"
-          pattern="[+]?[0-9]{8,15}"
+          autoComplete="tel"
           placeholder="+374XXXXXXXX"
         />
       </label>
@@ -1023,8 +1115,8 @@ function Developers({ id }) {
       <Back fallback={id ? "#developers" : home} />
       {dev ? (
         <>
-          <div className="banner">
-            <img src={"img/" + projects[0].img} alt="" />
+          <div className="devHero">
+            <img className="devLogo" src={asset(dev.logo)} alt="" />
             <div>
               <a href="#developers">
                 {tr("Կառուցապատողներ")} <ChevronRight />
@@ -1033,17 +1125,36 @@ function Developers({ id }) {
             </div>
           </div>
           <h2>{tr("Նախագծեր մեր ցանկում")}</h2>
-          <Grid items={projects} />
+          {projects.length ? (
+            <Grid items={projects} />
+          ) : (
+            <p className="notice">
+              {tr("Այս կառուցապատողի նախագծերը դեռ հրապարակված չեն։")}{" "}
+              <a className="wine" href="#contact">
+                {tr("Կապ հաստատել")}
+              </a>
+            </p>
+          )}
         </>
       ) : (
         <>
           <h1>{tr("Կառուցապատողներ")}</h1>
+          <p className="notice">
+            {tr(
+              "Կառուցապատողից գնման դեպքում գնորդի միջնորդավճարը 0% է։ Թիմը ներկայացնում է կանխավճարի ու փուլային վճարումների պայմանները և աջակցում բանկային ու փաստաթղթային հարցերում։",
+            )}
+          </p>
           <div className="devs">
             {developers.map((d) => {
               const list = data.filter((p) => p.developer === d.id);
               return (
                 <a key={d.id} href={"#developer/" + d.id}>
-                  <img src={"img/" + list[0].img} alt="" />
+                  <img
+                    loading="lazy"
+                    className="devLogo"
+                    src={asset(d.logo)}
+                    alt=""
+                  />
                   <div>
                     <h2>{d.title}</h2>
                     <span>
@@ -1375,6 +1486,8 @@ function OwnerFields() {
             <option>{tr("Տուն")}</option>
             <option>{tr("Կոմերցիոն տարածք")}</option>
             <option>{tr("Հողամաս")}</option>
+            <option>{tr("Թաունհաուս")}</option>
+            <option>{tr("Պենտհաուս")}</option>
           </select>
         </label>
         <label>
@@ -1395,7 +1508,7 @@ function OwnerFields() {
         </label>
         <label>
           {tr("Ցանկալի գին")}
-          <input type="number" min="1" required />
+          <input type="number" step="any" min="0.01" required />
         </label>
         <label>
           {tr("Արժույթ")}
@@ -1433,7 +1546,7 @@ function Service({ route }) {
               alt=""
               src={
                 "img/" +
-                (ren ? "room3.webp" : contact ? "opus3.webp" : "hero.webp")
+                (ren ? "rhome.webp" : contact ? "opus3.webp" : "hero.webp")
               }
             />
           </div>
@@ -1471,6 +1584,11 @@ function Service({ route }) {
               </>
             ) : ren ? (
               <>
+                <h2>
+                  {tr(
+                    "Նյութերի ընտրությունից մինչև վերջնական հարդարում՝ մեկ թիմի հետ։",
+                  )}
+                </h2>
                 <p>
                   {tr(
                     "Նշեք բնակարանի մակերեսը, ներկա վիճակը և ինչ եք ուզում փոխել։ Աշխատանքների ծավալը, արժեքն ու ժամկետը կարող եք ճշտել մասնագետի հետ։",
@@ -1488,12 +1606,21 @@ function Service({ route }) {
                 >
                   {tr("Քննարկել վերանորոգումը")}
                 </button>
+                <a className="wine" href="tel:+37491884000">
+                  <Phone />
+                  +374 91 884000
+                </a>
               </>
             ) : (
               <>
                 <p>
                   {tr(
                     "Respect Realty-ն անշարժ գույքի գործակալություն է Երևանում։ Օգնում ենք ընտրել նորակառույց կամ երկրորդային շուկայի բնակարան, վաճառել կամ վարձակալել գույք։",
+                  )}
+                </p>
+                <p>
+                  {tr(
+                    "Աշխատում ենք նաև առանձնատների, առևտրային ու արտադրական շենքերի և հողատարածքների հետ։ Խորհրդատուն կօգնի համեմատել տարբերակները և նախապատրաստել գործարքի փաստաթղթերը։",
                   )}
                 </p>
                 <a href="#developers">
@@ -1506,6 +1633,58 @@ function Service({ route }) {
             )}
           </div>
         </div>
+      )}
+      {ren && (
+        <>
+          <div className="principles">
+            {[
+              [
+                "Նյութեր և որակ",
+                "Մինչ աշխատանքը քննարկում ենք նյութերը և հարդարման տարբերակները։ Ընտրությունը համաձայնեցնում ենք ձեզ հետ։",
+              ],
+              [
+                "Ժամկետներ",
+                "Նախապես որոշում ենք աշխատանքների հերթականությունը և յուրաքանչյուր փուլի ավարտի ժամկետը։",
+              ],
+              [
+                "Ծախսեր և կապ",
+                "Տրամադրում ենք ծախսերի հաշվարկ և աշխատանքի ընթացքում տեղեկացնում ենք կատարվածի մասին։",
+              ],
+            ].map(([title, body], i) => (
+              <article key={title}>
+                <img
+                  src={asset("process" + (i + 1) + ".jpg")}
+                  loading="lazy"
+                  alt=""
+                />
+                <h2>{tr(title)}</h2>
+                <p>{tr(body)}</p>
+              </article>
+            ))}
+          </div>
+          <Rail title={tr("Հարդարման օրինակներ")}>
+            {["rhome.webp", "rwork.webp", "rabo.jpg", "rabt.jpg"].map(
+              (img, i) => (
+                <img
+                  key={img}
+                  loading="lazy"
+                  className="example"
+                  src={asset(img)}
+                  alt={tr("Նկար") + " " + (i + 1)}
+                />
+              ),
+            )}
+          </Rail>
+          <a
+            href="https://respectrealty.am/բնակարանի-նորոգում/"
+            className="wine"
+            target="_blank"
+            rel="noreferrer"
+          >
+            {tr("Կարդալ հաճախորդների կարծիքները")}
+            <ChevronRight />
+          </a>
+        </>
       )}
     </div>
   );
@@ -1522,6 +1701,24 @@ function Missing() {
   );
 }
 
+class LoadGuard extends React.Component {
+  state = { failed: false };
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+  render() {
+    return this.state.failed ? (
+      <main lang="hy" className="wrap page">
+        <p role="alert">Չհաջողվեց բեռնել էջը։ Ստուգեք կապը և փորձեք նորից։</p>
+        <button className="primary" onClick={() => location.reload()}>
+          Կրկին փորձել
+        </button>
+      </main>
+    ) : (
+      this.props.children
+    );
+  }
+}
 const Admin = React.lazy(() => import("./admin.jsx"));
 const demoQueries = searches.map(([title, filters]) => ({
   title,
@@ -1530,7 +1727,7 @@ const demoQueries = searches.map(([title, filters]) => ({
 }));
 const demoCatalog = catalog.map((p) => ({
   ...p,
-  thumb: "img/" + p.img,
+  thumb: asset(p.cardImage||p.img),
   link: linkTo(p),
 }));
 function App() {
@@ -1543,6 +1740,11 @@ function App() {
     [route, id] = path.split("/"),
     p = catalog.find((x) => x.id === id),
     f = cleanFilters(Object.fromEntries(new URLSearchParams(q)), catalog);
+  effect(() => {
+    if (route === "admin") return;
+    const title = document.querySelector("main h1")?.textContent;
+    document.title = (title || tr("Անշարժ գույք")) + " · Respect Realty";
+  }, [hash, prefs.lang]);
   effect(() => {
     history.scrollRestoration = "manual";
     const positions = new Map();
@@ -1574,15 +1776,17 @@ function App() {
   }
   if (path === "admin")
     return (
-      <React.Suspense
-        fallback={
-          <main lang="hy" className="wrap page">
-            Վահանակը բեռնվում է…
-          </main>
-        }
-      >
-        <Admin logo={logo} catalog={demoCatalog} queries={demoQueries} />
-      </React.Suspense>
+      <LoadGuard>
+        <React.Suspense
+          fallback={
+            <main lang="hy" className="wrap page">
+              Վահանակը բեռնվում է…
+            </main>
+          }
+        >
+          <Admin logo={logo} catalog={demoCatalog} queries={demoQueries} />
+        </React.Suspense>
+      </LoadGuard>
     );
   return (
     <Locale.Provider value={prefs}>

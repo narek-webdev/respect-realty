@@ -174,6 +174,8 @@ for (const language of ["hy", "en", "ru"]) {
     preferences.respectCurrency = currency;
     for (const path of [
       ...Object.keys(cases),
+      ...data.filter((p) => !p.type).map((p) => "#item/" + p.id),
+      ...market.exports.developers.map((d) => "#developer/" + d.id),
       "#item/firdus",
       "#item/gyur",
       "#list?type=0&place=Կենտրոն",
@@ -211,7 +213,7 @@ const { demoQueries, demoCatalog } = mod.exports;
 const { report, calendarDay, formatDay } = require("./analytics.js");
 const end = calendarDay(Date.parse("2026-12-27T20:01:00Z")) - 1;
 assert.equal(formatDay(end, true), "27.12.2026");
-assert.equal(demoCatalog.length, 7);
+assert.equal(demoCatalog.length, 16);
 assert.ok(demoQueries.some((q) => q.matches === 0));
 assert.ok(demoQueries.some((q) => q.matches > 0));
 for (const q of demoQueries) {
@@ -253,4 +255,91 @@ assert.ok(!html("#home").includes("#admin"));
 assert.ok(html("#admin/missing").includes("404"));
 console.log(
   "Analytics: Yerevan day boundary, 8 searches, 3 comparison windows, deduplication, totals and routing passed",
+);
+const { choices, rangeError, choose } = require("./catalog.js");
+const list = (f) =>
+  results(data, apartments, cleanFilters(f, all)).map((p) => p.id);
+assert.equal(market.exports.developers.length, 6);
+assert.equal(data.filter((p) => !p.type).length, 13);
+for (const dev of market.exports.developers) {
+  assert.ok(fs.existsSync("dist/img/" + dev.logo));
+  assert.ok(html("#developer/" + dev.id).includes(dev.title));
+}
+for (const p of data) {
+  assert.ok(fs.existsSync("dist/img/" + p.img));
+  assert.ok(html("#item/" + p.id).includes(p.title));
+}
+assert.equal(choices.kind.length, 6);
+assert.equal(choices.condition.length, 10);
+assert.equal(choices.building.length, 7);
+assert.equal(choices.place.length, 53);
+assert.equal(choices.project.length, 32);
+for (const f of [
+  {
+    kind: "Բնակարան",
+    place: "Երևան",
+    rooms: "2|3",
+    building: "Մոնոլիտ",
+    fresh: "Այո",
+    baths: "1",
+  },
+  {
+    place: "Արաբկիր|Ավան",
+    min: "225000",
+    max: "225000",
+    area: "75",
+    areaMax: "75",
+  },
+])
+  assert.deepEqual(list({ type: 1, ...f }), ["2791"]);
+assert.deepEqual(
+  list({
+    type: 2,
+    fresh: "Ոչ",
+    building: "Քարե",
+    rooms: "2",
+    max: "900",
+    min: "900",
+    baths: "1",
+  }),
+  ["636"],
+);
+assert.deepEqual(list({ type: 0, place: "Տավուշ" }), ["dilijan"]);
+assert.deepEqual(list({ project: "Tichina 5|Fuchik" }), ["tichina", "fuchik"]);
+assert.deepEqual(
+  list({
+    type: 0,
+    view: "units",
+    kind: "Բնակարան",
+    area: "47.65",
+    areaMax: "47.65",
+    min: "40000000",
+  }),
+  ["c1-02"],
+);
+assert.deepEqual(list({ type: 1, code: "636", rooms: "5+", min: "9999999" }), [
+  "636",
+]);
+for (const f of [
+  { min: "225001" },
+  { areaMax: "74.99" },
+  { baths: "2|11" },
+  { rooms: "5+" },
+  { fresh: "Ոչ" },
+  { balcony: "Ոչ" },
+  { condition: "Դիզայներական" },
+  { kind: "Թաունհաուս" },
+  { building: "Քարե" },
+])
+  assert.deepEqual(list({ type: 1, ...f }), []);
+assert.equal(choose("Երևան", "place", "Ավան"), "Ավան");
+assert.equal(choose("Ավան|Արաբկիր", "place", "Երևան"), "Երևան");
+assert.equal(choose("Ավան|Արաբկիր", "place", "Ավան"), "Արաբկիր");
+assert.ok(rangeError({ area: "55", areaMax: "54" }));
+assert.ok(rangeError({ min: "11", max: "10" }));
+assert.ok(rangeError({ min: "-1" }));
+assert.equal(rangeError({ min: "11", max: "11" }), "");
+assert.equal(rangeError({ code: "2791", min: "99999", max: "1" }), "");
+console.log(
+  "Directory, image files, filters, location hierarchy, boundaries and invalid ranges passed",
 );

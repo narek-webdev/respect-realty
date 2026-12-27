@@ -7,17 +7,22 @@ const assets = Object.fromEntries(
     return [
       path,
       "data:image/" +
-        name.split(".").at(-1).replace("jpg", "jpeg") +
+        name
+          .split(".")
+          .at(-1)
+          .replace("jpg", "jpeg")
+          .replace("svg", "svg+xml") +
         ";base64," +
         fs.readFileSync("dist/" + path).toString("base64"),
     ];
   }),
 );
-const css = read("dist/style.css").replace(
+const css = (read("dist/style.css") + "\n" + read("polish.css")).replace(
   /url\((img\/[^)]+)\)/g,
   (_, file) => "url(" + assets[file] + ")",
 );
 const source = read("src.jsx")
+  .replace(/const asset = .*?;/, 'const asset = name => files["img/"+name];')
   .replace('thumb:"img/"+p.img', 'thumb:files["img/"+p.img]')
   .replace('thumb: "img/" + p.img', 'thumb: files["img/" + p.img]')
   .replace('src="img/logo.png"', 'src={files["img/logo.png"]}')
@@ -36,6 +41,7 @@ if (source.includes('src={"img/') || css.includes("url(undefined)"))
   throw Error("asset");
 new Function(js);
 const page = read("dist/index.html")
+  .replace(/<link rel="stylesheet" href="polish[^>]+>/, "")
   .replace(/<link rel="stylesheet"[^>]+>/, () => "<style>" + css + "</style>")
   .replace(/<script defer[^>]+><\/script>/, "")
   .replace(
@@ -43,4 +49,4 @@ const page = read("dist/index.html")
     () =>
       "<script>" + js.replace(/<\/script/gi, "<\\/script") + "</script></body>",
   );
-fs.writeFileSync(process.argv[2] || "Respect-Realty-3.11.html", page);
+fs.writeFileSync(process.argv[2] || "Respect-Realty-3.12.html", page);

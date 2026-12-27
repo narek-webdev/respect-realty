@@ -1,7 +1,5 @@
-export const developers = [
-  { id: "arm-construct", title: "ARM Construct" },
-  { id: "artcompany", title: "ARTCOMPANY" },
-];
+import { values, covers, aliases } from "./catalog.js";
+export { developers } from "./catalog.js";
 export const profiles = {
   opus: {
     developer: "arm-construct",
@@ -11,7 +9,7 @@ export const profiles = {
   },
   firdus: { developer: "artcompany", address: "Տիգրան Մեծի պողոտա 11" },
   gyur: { developer: "artcompany", address: "Գյուրջյան 14/1" },
-  antar: { developer: "artcompany" },
+  antar: { developer: "artcompany", address: "Աղբյուր Սերոբի 44–48" },
 };
 export const plans = [
   {
@@ -36,12 +34,30 @@ export const units = [
     status: "unknown",
   },
 ];
+const ok = (filter, actual) =>
+  !filter || values(filter).includes(String(actual));
+function locationMatches(p, f) {
+  return !f.place || values(f.place).some((v) => covers(v, p.place));
+}
+function projectMatches(title, f) {
+  return (
+    !f.project ||
+    values(f.project).some(
+      (v) => (Object.hasOwn(aliases, v) ? aliases[v] : v) === title,
+    )
+  );
+}
 export function matches(p, f) {
   return (
-    (!f.place || f.place === p.place) &&
-    (!f.rooms || +f.rooms === p.rooms) &&
+    locationMatches(p, f) &&
+    ok(f.rooms, p.rooms >= 5 ? "5+" : p.rooms) &&
+    ["kind", "building", "condition", "baths", "fresh", "balcony"].every((k) =>
+      ok(f[k], p[k]),
+    ) &&
+    (!f.min || p.price >= +f.min) &&
     (!f.max || p.price <= +f.max) &&
     (!f.area || p.area >= +f.area) &&
+    (!f.areaMax || p.area <= +f.areaMax) &&
     (f.sold === "1" || p.status !== "sold")
   );
 }
@@ -53,19 +69,17 @@ export function results(data, apartments, f) {
       (p) => p.id === code && (p.status !== "sold" || f.sold === "1"),
     );
   if (type) return data.filter((p) => p.type === type && matches(p, f));
+  const projects = data.filter(
+    (p) => !p.type && locationMatches(p, f) && projectMatches(p.title, f),
+  );
   const subset = apartments.filter(
-    (p) =>
-      matches(p, f) &&
-      (!f.project ||
-        data.some((t) => t.id === p.project && t.title === f.project)),
+    (p) => projects.some((t) => t.id === p.project) && matches(p, f),
   );
   if (f.view === "units") return subset;
-  return data.filter(
+  return projects.filter(
     (p) =>
-      !p.type &&
-      (!f.project || p.title === f.project) &&
-      (!f.place || p.place === f.place) &&
-      (!(f.max || f.rooms || f.area) || subset.some((u) => u.project === p.id)),
+      !(f.rooms || f.min || f.max || f.area || f.areaMax || f.kind) ||
+      subset.some((u) => u.project === p.id),
   );
 }
 
@@ -91,7 +105,16 @@ export function cleanFilters(raw, catalog) {
     };
   }
   const out = { type };
-  for (const key of ["place", "rooms", "area", "max"])
+  for (const key of [
+    "place",
+    "rooms",
+    "kind",
+    "area",
+    "areaMax",
+    "min",
+    "max",
+    ...(type ? ["building", "condition", "baths", "fresh", "balcony"] : []),
+  ])
     if (raw[key]) out[key] = raw[key];
   if (!type) {
     if (raw.project) out.project = raw.project;

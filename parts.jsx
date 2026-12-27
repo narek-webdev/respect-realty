@@ -7,7 +7,9 @@ export function MapPanel({ p }) {
   const { tr, lang } = useLocale();
   const [open, set] = useState(false);
   const label = tr(p.verifiedAddress || p.place);
-  const q = encodeURIComponent(tr("Երևան,") + " " + label);
+  const q = encodeURIComponent(
+    (p.place === "Դիլիջան" ? tr(p.place) + "," : tr("Երևան,")) + " " + label,
+  );
   return (
     <section className="mapBlock">
       <div className="mapHead">
