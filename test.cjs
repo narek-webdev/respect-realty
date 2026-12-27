@@ -32,7 +32,7 @@ const cases = {
   "#list?type=2": "#item/636",
   "#calc": "Հիփոթեքային հաշվիչ",
   "#calc/2791": "225000",
-  "#compare": "Գույքերի համեմատություն",
+
   "#recent": "Վերջերս դիտված գույքեր",
   "#map?type=0": "Որոնել այս հատվածում",
   "#home": "Նորակառույցներ",
@@ -84,7 +84,7 @@ for (const [f, expected] of [
     results(data, sample, f).map((p) => p.id),
     expected,
   );
-console.log("31 rendered routes and 8 search cases passed");
+console.log("30 rendered routes and 8 search cases passed");
 
 const market = {};
 new Function(
@@ -356,3 +356,9 @@ assert.equal(rangeError({ code: "2791", min: "99999", max: "1" }), "");
 console.log(
   "Directory, image files, filters, location hierarchy, boundaries and invalid ranges passed",
 );
+
+const renovation = html("#renovation");
+assert.ok(renovation.includes("Նորոգման կարևորագույն սկզբունքները"));
+assert.equal((renovation.match(/class="renoDot"/g) || []).length, 4);
+assert.ok(!html("#home").includes("#compare"));
+assert.ok(html("#home").includes("projectStrip"));

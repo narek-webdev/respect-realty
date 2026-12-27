@@ -1,5 +1,12 @@
 import { Chat, Dock, Explorer, Reviews, useShelf } from "./explore.jsx";
-import { Picker, Advanced, Rail, ProjectSlider } from "./refine.jsx";
+import {
+  Picker,
+  Advanced,
+  Rail,
+  ProjectSlider,
+  RenovationSlider,
+  useReveals,
+} from "./refine.jsx";
 import { moreProjects, labels, values, rangeError } from "./catalog.js";
 const asset = (name) => "img/" + name;
 import { searches } from "./analytics.js";
@@ -17,7 +24,6 @@ import React, { useState as state, useEffect as effect, useRef } from "react";
 import { createRoot } from "react-dom/client";
 import {
   Heart,
-  GitCompareArrows,
   History,
   Map as MapIcon,
   Menu,
@@ -163,12 +169,13 @@ const read = () => {
 };
 const context = React.createContext();
 const useApp = () => React.useContext(context);
-function Like({ p }) {
+function Like({ p, duplicate = false }) {
   const { tr } = useLocale();
   const { saved, toggle } = useApp(),
     on = saved.includes(p.id);
   return (
     <button
+      tabIndex={duplicate ? -1 : undefined}
       className={"like " + (on ? "on" : "")}
       aria-label={
         on ? tr("Հեռացնել նախընտրածներից") : tr("Պահպանել") + " " + tr(p.title)
@@ -180,128 +187,34 @@ function Like({ p }) {
     </button>
   );
 }
-function CompareButton({ p }) {
+function RecentList() {
   const { tr } = useLocale(),
-    { compare, setCompare } = useApp(),
-    added = compare.includes(p.id),
-    limit = !added && compare.length >= 4;
-  return (
-    <button
-      className="compareBtn"
-      aria-label={
-        tr(added ? "Հանել համեմատությունից" : "Համեմատել") + " · " + tr(p.title)
-      }
-      aria-pressed={added}
-      onClick={() => {
-        if (limit) {
-          location.hash = "#compare";
-          return;
-        }
-        setCompare(
-          added ? compare.filter((x) => x !== p.id) : [...compare, p.id],
-        );
-      }}
-    >
-      <GitCompareArrows />
-      {tr(added ? "Ընտրված է" : limit ? "Մինչև 4 գույք" : "Համեմատել")}
-    </button>
-  );
-}
-function Collection({ historyPage = false }) {
-  const { tr, money } = useLocale(),
-    { compare, setCompare, recent, setRecent } = useApp();
-  const items = (historyPage ? recent : compare)
+    { recent, setRecent } = useApp();
+  const items = recent
     .map((id) => catalog.find((p) => p.id === id))
     .filter(Boolean);
-  const rows = [
-    ["Գործարք", (p) => tr(heads[p.type])],
-    ["Հասցե", (p) => tr(p.address)],
-    [
-      "Կառուցապատող",
-      (p) => developers.find((d) => d.id === p.developer)?.title,
-    ],
-    ["Գին", (p) => (p.price ? money(p.price, p.type) : null)],
-    ["Մակերես, մ²", (p) => p.area],
-    ["Սենյակներ", (p) => p.rooms],
-    ["Հարկ", (p) => p.floor],
-    ["Շինության տիպ", (p) => tr(p.building)],
-    ["Ավարտի տարեթիվ", (p) => p.year],
-    ["Կարգավիճակ", (p) => (p.status ? tr(statuses[p.status]) : null)],
-  ];
   return (
     <div className="wrap page collection">
-      <h1>
-        {tr(historyPage ? "Վերջերս դիտված գույքեր" : "Գույքերի համեմատություն")}
-      </h1>
+      <h1>{tr("Վերջերս դիտված գույքեր")}</h1>
       <div className="shelfLinks">
         <a href={href()}>{tr("Նորակառույցներ")}</a>
         <a href={href(1)}>{tr("Վաճառք")}</a>
         <a href={href(2)}>{tr("Վարձակալություն")}</a>
-        {items.length > 0 && (
-          <button
-            onClick={() => (historyPage ? setRecent([]) : setCompare([]))}
-          >
-            {tr("Մաքրել")}
-          </button>
+        {!!items.length && (
+          <button onClick={() => setRecent([])}>{tr("Մաքրել")}</button>
         )}
       </div>
-      {historyPage ? (
-        items.length ? (
-          <Grid items={items} />
-        ) : (
-          <p>{tr("Դեռ դիտված գույք չկա։")}</p>
-        )
+      {items.length ? (
+        <Grid items={items} />
       ) : (
-        <>
-          <p>
-            {tr("Ընտրեք 2–4 գույք։ Գծիկը նշանակում է, որ տվյալը նշված չէ։")}
-          </p>
-          {items.length > 0 && (
-            <div className="compareScroll" tabIndex={0}>
-              <table>
-                <thead>
-                  <tr>
-                    <th>{tr("Գույք")}</th>
-                    {items.map((p) => (
-                      <th key={p.id}>
-                        <a href={linkTo(p)}>
-                          <img alt="" src={asset(p.cardImage || p.img)} />
-                          {tr(p.title)}
-                        </a>
-                        <button
-                          aria-label={tr("Հանել") + " · " + tr(p.title)}
-                          onClick={() =>
-                            setCompare(compare.filter((id) => id !== p.id))
-                          }
-                        >
-                          <X />
-                          {tr("Հանել")}
-                        </button>
-                      </th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody>
-                  {rows.map(([label, get]) => (
-                    <tr key={label}>
-                      <th scope="row">{tr(label)}</th>
-                      {items.map((p) => (
-                        <td key={p.id}>{get(p) ?? "—"}</td>
-                      ))}
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
-        </>
+        <p>{tr("Դեռ դիտված գույք չկա։")}</p>
       )}
     </div>
   );
 }
 function Shell({ children, current, route }) {
   const { tr } = useLocale();
-  const { saved, open, compare } = useApp();
+  const { saved, open } = useApp();
   return (
     <>
       <button
@@ -347,12 +260,6 @@ function Shell({ children, current, route }) {
           </div>
         </div>
       </header>
-      {compare.length > 0 && route !== "compare" && (
-        <a className="compareTray" href="#compare">
-          <GitCompareArrows />
-          {tr("Համեմատել")} · {compare.length}/4
-        </a>
-      )}
       <main>
         <div id="content" tabIndex={-1}>
           {children}
@@ -379,7 +286,6 @@ function Shell({ children, current, route }) {
             ))}
             <a href="#calc">{tr("Հիփոթեքային հաշվիչ")}</a>
             <a href="#saved">{tr("Նախընտրածներ")}</a>
-            <a href="#compare">{tr("Գույքերի համեմատություն")}</a>
             <a href="#recent">{tr("Վերջերս դիտված գույքեր")}</a>
             <button onClick={() => open("request")}>{tr("Նոր հայտ")}</button>
           </div>
@@ -629,7 +535,6 @@ function Card({ p }) {
         </div>
       </a>
       <Like p={p} />
-      <CompareButton p={p} />
     </article>
   );
 }
@@ -683,25 +588,15 @@ function Home() {
             .filter((p) => !p.type)
             .map((p) => ({
               p,
-              src: asset(p.img),
+              src: asset(p.cardImage || p.img),
               title: tr(p.title),
-              subtitle: tr(p.address),
               href: linkTo(p),
             }))}
-          actions={(p) => (
-            <>
-              <CompareButton p={p} />
-              <Like p={p} />
-            </>
-          )}
+          actions={(p) => <Like p={p} />}
         />
       </section>
       <div className="wrap group">
         <div className="shelfLinks">
-          <a href="#compare">
-            <GitCompareArrows />
-            {tr("Գույքերի համեմատություն")}
-          </a>
           <a href="#recent">
             <History />
             {tr("Վերջերս դիտված գույքեր")}
@@ -926,11 +821,7 @@ function List({ f, favorites, mapMode }) {
               : ""}
           </p>
           {mapMode ? (
-            <Explorer
-              items={items}
-              linkTo={linkTo}
-              actions={(p) => <CompareButton p={p} />}
-            />
+            <Explorer items={items} linkTo={linkTo} />
           ) : (
             <Grid items={items} />
           )}
@@ -1035,7 +926,6 @@ function Detail({ p }) {
             <b>
               {tr(heads[p.type])} {p.price ? " · ID " + p.id : ""}
             </b>
-            <CompareButton p={p} />
             <Like p={p} />
           </div>
           <h1>{tr(p.title)}</h1>
@@ -1437,7 +1327,6 @@ function UnitCard({ p }) {
         </div>
       </a>
       <Like p={p} />
-      <CompareButton p={p} />
     </article>
   );
 }
@@ -1601,7 +1490,6 @@ function Apartment({ p }) {
               {tr(project.title)}
               <ChevronRight />
             </a>
-            <CompareButton p={p} />
             <Like p={p} />
           </div>
           <h1>
@@ -1767,19 +1655,15 @@ function Service({ route }) {
           <Request owner />
         </div>
       ) : (
-        <div className="detail services">
+        <div className={ren ? "renoIntro" : "detail services"}>
+          {!ren && (
+            <div>
+              <img alt="" src={asset(contact ? "opus3.webp" : "hero.webp")} />
+            </div>
+          )}
           <div>
-            <img
-              alt=""
-              src={
-                "img/" +
-                (ren ? "rhome.webp" : contact ? "opus3.webp" : "hero.webp")
-              }
-            />
-          </div>
-          <div>
-            <b>Respect Realty</b>
-            <h1>{tr(pages[route])}</h1>
+            <b>{ren ? tr("Վերանորոգում") : "Respect Realty"}</b>
+            <h1>{tr(ren ? "Զգացեք կատարյալ նորոգման ուժը" : pages[route])}</h1>
             {contact ? (
               <>
                 <div className="chatRow">
@@ -1811,32 +1695,29 @@ function Service({ route }) {
               </>
             ) : ren ? (
               <>
-                <h2>
-                  {tr(
-                    "Նյութերի ընտրությունից մինչև վերջնական հարդարում՝ մեկ թիմի հետ։",
-                  )}
-                </h2>
                 <p>
                   {tr(
-                    "Նշեք բնակարանի մակերեսը, ներկա վիճակը և ինչ եք ուզում փոխել։ Աշխատանքների ծավալը, արժեքն ու ժամկետը կարող եք ճշտել մասնագետի հետ։",
+                    "Բնակարանի նորոգումը սկսում ենք ձեր ցանկություններից։ Միասին ընտրում ենք նյութերը, համաձայնեցնում ծախսերն ու ժամկետները և կազմակերպում աշխատանքը մինչև վերջնական հարդարումը։",
                   )}
                 </p>
-                <button
-                  className="primary"
-                  onClick={() =>
-                    open("request", {
-                      title: tr("Վերանորոգում"),
-                      address:
-                        tr("Մակերես, վիճակ և ցանկալի աշխատանքներ՝") + " ",
-                    })
-                  }
-                >
-                  {tr("Քննարկել վերանորոգումը")}
-                </button>
-                <a className="wine" href="tel:+37491884000">
-                  <Phone />
-                  +374 91 884000
-                </a>
+                <div className="renoActions">
+                  <button
+                    className="primary"
+                    onClick={() =>
+                      open("request", {
+                        title: tr("Վերանորոգում"),
+                        address:
+                          tr("Մակերես, վիճակ և ցանկալի աշխատանքներ՝") + " ",
+                      })
+                    }
+                  >
+                    {tr("Քննարկել վերանորոգումը")}
+                  </button>
+                  <a className="wine" href="tel:+37444884000">
+                    <Phone />
+                    +374 44 884000
+                  </a>
+                </div>
               </>
             ) : (
               <>
@@ -1859,6 +1740,13 @@ function Service({ route }) {
               </>
             )}
           </div>
+          {ren && (
+            <RenovationSlider
+              images={["rhome.webp", "rwork.webp", "rabo.jpg", "rabt.jpg"].map(
+                asset,
+              )}
+            />
+          )}
         </div>
       )}
       {route === "about" && <Reviews />}
@@ -1869,45 +1757,35 @@ function Service({ route }) {
       )}
       {ren && (
         <>
-          <div className="principles">
-            {[
-              [
-                "Նյութեր և որակ",
-                "Մինչ աշխատանքը քննարկում ենք նյութերը և հարդարման տարբերակները։ Ընտրությունը համաձայնեցնում ենք ձեզ հետ։",
-              ],
-              [
-                "Ժամկետներ",
-                "Նախապես որոշում ենք աշխատանքների հերթականությունը և յուրաքանչյուր փուլի ավարտի ժամկետը։",
-              ],
-              [
-                "Ծախսեր և կապ",
-                "Տրամադրում ենք ծախսերի հաշվարկ և աշխատանքի ընթացքում տեղեկացնում ենք կատարվածի մասին։",
-              ],
-            ].map(([title, body], i) => (
-              <article key={title}>
-                <img
-                  src={asset("process" + (i + 1) + ".jpg")}
-                  loading="lazy"
-                  alt=""
-                />
-                <h2>{tr(title)}</h2>
-                <p>{tr(body)}</p>
-              </article>
-            ))}
-          </div>
-          <Rail title={tr("Հարդարման օրինակներ")}>
-            {["rhome.webp", "rwork.webp", "rabo.jpg", "rabt.jpg"].map(
-              (img, i) => (
-                <img
-                  key={img}
-                  loading="lazy"
-                  className="example"
-                  src={asset(img)}
-                  alt={tr("Նկար") + " " + (i + 1)}
-                />
-              ),
-            )}
-          </Rail>
+          <section className="principleBand">
+            <h2>{tr("Նորոգման կարևորագույն սկզբունքները")}</h2>
+            <div className="principles">
+              {[
+                [
+                  "Բարձր որակ",
+                  "Ընտրում ենք հուսալի նյութեր և ստուգում աշխատանքի որակը յուրաքանչյուր փուլում՝ մինչև վերջին մանրուքը։",
+                ],
+                [
+                  "Հստակ ժամկետներ",
+                  "Նախապես որոշում ենք աշխատանքների հերթականությունը և յուրաքանչյուր փուլի ավարտի ժամկետը։",
+                ],
+                [
+                  "Թափանցիկ գործընթաց",
+                  "Տրամադրում ենք ծախսերի հաշվարկ և աշխատանքի ընթացքում տեղեկացնում ենք կատարվածի մասին։",
+                ],
+              ].map(([title, body], i) => (
+                <article key={title}>
+                  <img
+                    src={asset("process" + (i + 1) + ".jpg")}
+                    loading="lazy"
+                    alt=""
+                  />
+                  <h3>{tr(title)}</h3>
+                  <p>{tr(body)}</p>
+                </article>
+              ))}
+            </div>
+          </section>
           <a
             href="https://respectrealty.am/բնակարանի-նորոգում/"
             className="wine"
@@ -1966,11 +1844,11 @@ const demoCatalog = catalog.map((p) => ({
 function App() {
   const prefs = usePreferences();
   const { tr } = prefs;
-  const [compare, setCompare] = useShelf("rr.compare", 4, catalog),
-    [recent, setRecent] = useShelf("rr.recent", 12, catalog);
+  const [recent, setRecent] = useShelf("rr.recent", 12, catalog);
   const [hash, setHash] = state(location.hash),
     [saved, save] = state(read),
     [modal, m] = state(null);
+  useReveals(hash);
   const [path, q] = hash.slice(1).split("?"),
     [route, id] = path.split("/"),
     p = catalog.find((x) => x.id === id),
@@ -2053,9 +1931,7 @@ function App() {
     );
   return (
     <Locale.Provider value={prefs}>
-      <context.Provider
-        value={{ saved, toggle, open, compare, setCompare, recent, setRecent }}
-      >
+      <context.Provider value={{ saved, toggle, open, recent, setRecent }}>
         <Shell current={current} route={route}>
           <div key={hash}>
             {path.split("/").length > 2 ||
@@ -2081,8 +1957,8 @@ function App() {
               <Calc
                 p={id === "opus" ? apartments.find((u) => u.id === "c1-02") : p}
               />
-            ) : route === "compare" || route === "recent" ? (
-              <Collection historyPage={route === "recent"} />
+            ) : route === "recent" ? (
+              <RecentList />
             ) : route === "map" || route === "list" || route === "saved" ? (
               <List
                 f={f}
@@ -2115,7 +1991,6 @@ function App() {
                   href(2),
                   "#developers",
                   "#map?type=0",
-                  "#compare",
                   "#recent",
                   "#saved",
                   "#calc",
@@ -2128,7 +2003,6 @@ function App() {
                         ...heads.map(tr),
                         tr("Կառուցապատողներ"),
                         tr("Որոնում քարտեզի վրա"),
-                        tr("Գույքերի համեմատություն"),
                         tr("Վերջերս դիտված գույքեր"),
                         tr("Նախընտրածներ"),
                         tr("Հիփոթեքային հաշվիչ"),

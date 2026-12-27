@@ -125,7 +125,7 @@ const points = {
   636: [40.20277, 44.49872],
 };
 const point = (p) => points[p.project || p.id];
-export function Explorer({ items, linkTo, actions }) {
+export function Explorer({ items, linkTo }) {
   const { tr, money, lang } = useLocale();
   const host = useRef(null),
     map = useRef(null),
@@ -260,7 +260,6 @@ export function Explorer({ items, linkTo, actions }) {
                 </button>
                 <div>
                   <a href={linkTo(p)}>{tr("Դիտել")} →</a>
-                  {actions(p)}
                 </div>
               </div>
             ),

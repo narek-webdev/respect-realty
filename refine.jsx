@@ -323,119 +323,233 @@ export function Rail({ title, children, all }) {
     </section>
   );
 }
-export function ProjectSlider({ slides, actions }) {
-  const { tr } = useLocale();
-  const [slide, set] = useState(0),
-    [ready, prepare] = useState(false);
-  const [running, run] = useState(
-    () =>
-      typeof window !== "undefined" &&
-      !window.matchMedia("(prefers-reduced-motion: reduce)").matches,
-  );
-  const count = slides.length;
-  const start = useRef(null);
-  const jump = (i) => {
-    prepare(true);
-    set((i + count) % count);
-  };
+function usePlayback() {
+  const [running, run] = useState(false);
   useEffect(() => {
     const query = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const change = () => run(!query.matches);
-    query.addEventListener("change", change);
-    return () => query.removeEventListener("change", change);
+    const sync = () => run(!query.matches);
+    sync();
+    query.addEventListener("change", sync);
+    return () => query.removeEventListener("change", sync);
   }, []);
+  return [running, run];
+}
+function Playback({ running, run }) {
+  const { tr } = useLocale();
+  return (
+    <button
+      type="button"
+      aria-label={tr(running ? "Դադարեցնել" : "Շարունակել")}
+      onClick={() => run(!running)}
+    >
+      {running ? <Pause /> : <Play />}
+    </button>
+  );
+}
+export function ProjectSlider({ slides, actions }) {
+  const { tr } = useLocale(),
+    [running, run] = usePlayback();
+  const ref = useRef(null),
+    hold = useRef(0),
+    touch = useRef(false);
+  const count = slides.length;
+  const step = (el) => el.children[1].offsetLeft - el.children[0].offsetLeft;
+  function move(dir) {
+    const el = ref.current,
+      w = step(el),
+      cycle = w * count;
+    hold.current = performance.now() + 2200;
+    if (el.scrollLeft < w && dir < 0) el.scrollLeft += cycle;
+    if (el.scrollLeft >= cycle && dir > 0) el.scrollLeft -= cycle;
+    el.scrollBy({
+      left: dir * w,
+      behavior: matchMedia("(prefers-reduced-motion: reduce)").matches
+        ? "instant"
+        : "smooth",
+    });
+  }
   useEffect(() => {
     if (!running) return;
-    const warm = setTimeout(() => prepare(true), 2800);
-    const timer = setInterval(() => {
-      if (!document.hidden) set((i) => (i + 1) % count);
-    }, 7500);
+    const el = ref.current;
+    let frame,
+      prev = 0,
+      fraction = 0;
+    function animate(now) {
+      const elapsed = Math.min(50, now - prev);
+      prev = now;
+      if (
+        now > hold.current &&
+        !touch.current &&
+        !el.matches(":hover") &&
+        !el.contains(document.activeElement)
+      ) {
+        fraction += elapsed * 0.031;
+        if (fraction >= 1) {
+          const n = Math.floor(fraction);
+          fraction -= n;
+          el.scrollLeft = (el.scrollLeft + n) % (step(el) * count);
+        }
+      }
+      frame = requestAnimationFrame(animate);
+    }
+    const observer = new IntersectionObserver(([entry]) => {
+      cancelAnimationFrame(frame);
+      if (entry.isIntersecting) frame = requestAnimationFrame(animate);
+    });
+    observer.observe(el);
     return () => {
-      clearTimeout(warm);
-      clearInterval(timer);
+      observer.disconnect();
+      cancelAnimationFrame(frame);
     };
-  }, [running, count, slide]);
+  }, [running, count]);
+  function release() {
+    touch.current = false;
+    hold.current = performance.now() + 1500;
+  }
   return (
-    <div
-      className="projectsWide showcase"
-      data-running={running}
-      onTouchStart={(e) => {
-        start.current =
-          e.touches.length === 1 &&
-          !e.target.closest("button,input,a,select,.searchbox")
-            ? e.touches[0]
-            : null;
-      }}
-      onTouchEnd={(e) => {
-        if (!start.current) return;
-        const dx = e.changedTouches[0].clientX - start.current.clientX,
-          dy = e.changedTouches[0].clientY - start.current.clientY;
-        start.current = null;
-        if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.5)
-          jump(slide - Math.sign(dx));
-      }}
-    >
-      <div className="scenery" aria-hidden="true">
-        {slides.map(
-          ({ src }, i) =>
-            (i === slide ||
-              i === (slide + count - 1) % count ||
-              (ready && i === (slide + 1) % count)) && (
-              <img
-                key={src}
-                src={src}
-                alt=""
-                className={i === slide ? "current" : ""}
-                loading="lazy"
-                fetchPriority="low"
-              />
-            ),
+    <div className="projectCarousel">
+      <div
+        ref={ref}
+        className="projectStrip"
+        onTouchStart={() => (touch.current = true)}
+        onTouchEnd={release}
+        onTouchCancel={release}
+        onWheel={release}
+        onKeyDown={(e) => {
+          if (["ArrowLeft", "ArrowRight"].includes(e.key)) {
+            e.preventDefault();
+            move(e.key === "ArrowLeft" ? -1 : 1);
+          }
+        }}
+      >
+        {[0, 1].map((copy) =>
+          slides.map(({ p, href, title, src }) => (
+            <article key={copy + p.id} aria-hidden={copy ? true : undefined}>
+              <a href={href} tabIndex={copy ? -1 : undefined}>
+                <img loading="lazy" src={src} alt="" />
+                <h3>{title}</h3>
+              </a>
+              {React.cloneElement(actions(p), { duplicate: !!copy })}
+            </article>
+          )),
         )}
       </div>
-      <div className="wideActions" key={slide}>
-        {actions(slides[slide].p)}
-      </div>
-      <div className="heroFoot">
-        <a
-          className="slideInfo"
-          href={slides[slide].href}
-          onFocus={(e) => {
-            if (e.target.matches(":focus-visible")) run(false);
-          }}
+      <div className="stripTools">
+        <button
+          aria-label={tr("Նախորդ") + " · " + tr("Նորակառույցներ")}
+          onClick={() => move(-1)}
         >
-          <span key={slide}>
-            <strong>{slides[slide].title}</strong>
-            <small>{slides[slide].subtitle}</small>
-          </span>
+          <ChevronLeft />
+        </button>
+        <Playback running={running} run={run} />
+        <button
+          aria-label={tr("Հաջորդ") + " · " + tr("Նորակառույցներ")}
+          onClick={() => move(1)}
+        >
           <ChevronRight />
-        </a>
-        <div className="slideNav">
-          <button
-            type="button"
-            aria-label={tr("Նախորդ") + " · " + tr("Նորակառույցներ")}
-            onClick={() => jump(slide - 1)}
-          >
-            <ChevronLeft />
-          </button>
-          <span>
-            {String(slide + 1).padStart(2, "0")} / {count}
-          </span>
-          <button
-            type="button"
-            aria-label={tr("Հաջորդ") + " · " + tr("Նորակառույցներ")}
-            onClick={() => jump(slide + 1)}
-          >
-            <ChevronRight />
-          </button>
-          <button
-            type="button"
-            aria-label={tr(running ? "Դադարեցնել" : "Շարունակել")}
-            onClick={() => run(!running)}
-          >
-            {running ? <Pause /> : <Play />}
-          </button>
-        </div>
+        </button>
       </div>
     </div>
   );
+}
+export function RenovationSlider({ images }) {
+  const { tr } = useLocale(),
+    [running, run] = usePlayback(),
+    [index, set] = useState(0),
+    touch = useRef(null);
+  const count = images.length;
+  const move = (n) => set((i) => (i + n + count) % count);
+  useEffect(() => {
+    if (!running) return;
+    const timer = setInterval(() => {
+      if (!document.hidden) move(1);
+    }, 5200);
+    return () => clearInterval(timer);
+  }, [running, index, count]);
+  return (
+    <section
+      className="renoSlider"
+      aria-label={tr("Հարդարման օրինակներ")}
+      onTouchStart={(e) =>
+        (touch.current = e.touches.length === 1 ? e.touches[0] : null)
+      }
+      onTouchEnd={(e) => {
+        if (!touch.current) return;
+        const dx = e.changedTouches[0].clientX - touch.current.clientX,
+          dy = e.changedTouches[0].clientY - touch.current.clientY;
+        touch.current = null;
+        if (Math.abs(dx) > Math.max(45, Math.abs(dy))) move(-Math.sign(dx));
+      }}
+      onKeyDown={(e) => {
+        if (["ArrowLeft", "ArrowRight"].includes(e.key)) {
+          e.preventDefault();
+          move(e.key === "ArrowRight" ? 1 : -1);
+        }
+      }}
+    >
+      {images.map((src, i) => (
+        <img
+          src={src}
+          key={src}
+          className={i === index ? "shown" : ""}
+          alt={tr("Հարդարման օրինակներ") + " · " + (i + 1)}
+          aria-hidden={i !== index}
+          fetchPriority={i === 0 ? "high" : "low"}
+        />
+      ))}
+      <button
+        aria-label={tr("Նախորդ") + " · " + tr("Նկար")}
+        onClick={() => move(-1)}
+      >
+        <ChevronLeft />
+      </button>
+      <button
+        aria-label={tr("Հաջորդ") + " · " + tr("Նկար")}
+        onClick={() => move(1)}
+      >
+        <ChevronRight />
+      </button>
+      <div>
+        {images.map((src, i) => (
+          <button
+            className="renoDot"
+            key={src}
+            aria-label={tr("Նկար") + " " + (i + 1)}
+            aria-pressed={i === index}
+            onClick={() => set(i)}
+          />
+        ))}
+        <Playback running={running} run={run} />
+      </div>
+    </section>
+  );
+}
+export function useReveals(hash) {
+  useEffect(() => {
+    if (
+      !window.IntersectionObserver ||
+      matchMedia("(prefers-reduced-motion: reduce)").matches
+    )
+      return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries)
+          if (entry.isIntersecting) {
+            observer.unobserve(entry.target);
+            entry.target.classList.add("enterSide");
+          }
+      },
+      { rootMargin: "0px 0px -4% 0px" },
+    );
+    document
+      .querySelectorAll(
+        "main :is(.newHomes,.shortcuts,.grid>article,.workCall,.railSection,.principles>article,.voices article,.mapBlock,.devs>a,.services>div,.renoIntro>*,.spec)",
+      )
+      .forEach((el, i) => {
+        if (el.getBoundingClientRect().top < window.innerHeight * 0.96) return;
+        el.style.setProperty("--side", i % 2 ? "14px" : "-14px");
+        observer.observe(el);
+      });
+    return () => observer.disconnect();
+  }, [hash]);
 }

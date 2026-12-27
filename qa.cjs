@@ -21,7 +21,7 @@ const routes = [
   "list?type=2",
   "list?code=missing",
   "saved",
-  "compare",
+
   "recent",
   "map?type=0",
   "contact",
@@ -90,7 +90,16 @@ async function check(engine) {
       fail.push(engine.name() + " input outline");
     await page.keyboard.press("Escape");
     await page.getByRole("button", { name: "Հաջորդ · Նորակառույցներ" }).click();
-    await page.locator(".slideInfo[href='#item/firdus']").waitFor();
+    await page.waitForFunction(
+      () => document.querySelector(".projectStrip").scrollLeft > 20,
+    );
+    if (
+      await page
+        .locator(".projectStrip article")
+        .first()
+        .evaluate((el) => el.clientWidth > 300)
+    )
+      throw Error("Oversized project card");
     await page.getByRole("button", { name: "Նախորդ · Նորակառույցներ" }).click();
     await page.goto(url + "#contact");
     for (const [name, host] of [
@@ -100,10 +109,16 @@ async function check(engine) {
       await page.locator('iframe[src^="https://' + host + '/"]').waitFor();
     }
     await page.goto(url + "#list?type=0");
-    await page.locator("article .compareBtn").first().click();
-    await page.locator("article .compareBtn").nth(1).click();
-    await page.locator(".compareTray").click();
-    await page.locator(".compareScroll thead th:nth-child(3)").waitFor();
+    if (await page.locator('a[href="#compare"],.compareBtn').count())
+      throw Error("Comparison remains");
+    await page.goto(url + "#renovation");
+    await page.locator(".renoDot").nth(2).click();
+    await page
+      .locator(".renoDot[aria-pressed=true]")
+      .and(page.locator(".renoDot").nth(2))
+      .waitFor();
+    if ((await page.locator(".principles article").count()) !== 3)
+      throw Error("Missing principles");
     await page.goto(url + "#recent");
     await page.locator("article").first().waitFor();
     await page.goto(url + "#map?type=0");
