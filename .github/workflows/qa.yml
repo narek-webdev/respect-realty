@@ -3,12 +3,12 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: [qa.cjs]
+    paths: [qa.cjs, .github/workflows/qa.yml, "*.jsx", "*.css", "*.js", messages.json]
 permissions:
   contents: read
 jobs:
   browsers:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 12
     steps:
       - uses: actions/checkout@v5
