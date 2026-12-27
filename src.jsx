@@ -1,3 +1,4 @@
+import { searches } from "./analytics.js";
 import {
   Locale,
   useLocale,
@@ -1521,6 +1522,17 @@ function Missing() {
   );
 }
 
+const Admin = React.lazy(() => import("./admin.jsx"));
+const demoQueries = searches.map(([title, filters]) => ({
+  title,
+  link: href(filters.type, filters),
+  matches: results(data, apartments, filters).length,
+}));
+const demoCatalog = catalog.map((p) => ({
+  ...p,
+  thumb: "img/" + p.img,
+  link: linkTo(p),
+}));
 function App() {
   const prefs = usePreferences();
   const { tr } = prefs;
@@ -1560,6 +1572,18 @@ function App() {
       localStorage.setItem("respectFavorites", JSON.stringify(next));
     } catch {}
   }
+  if (path === "admin")
+    return (
+      <React.Suspense
+        fallback={
+          <main lang="hy" className="wrap page">
+            Վահանակը բեռնվում է…
+          </main>
+        }
+      >
+        <Admin logo={logo} catalog={demoCatalog} queries={demoQueries} />
+      </React.Suspense>
+    );
   return (
     <Locale.Provider value={prefs}>
       <context.Provider value={{ saved, toggle, open }}>

@@ -18,6 +18,8 @@ const css = read("dist/style.css").replace(
   (_, file) => "url(" + assets[file] + ")",
 );
 const source = read("src.jsx")
+  .replace('thumb:"img/"+p.img', 'thumb:files["img/"+p.img]')
+  .replace('thumb: "img/" + p.img', 'thumb: files["img/" + p.img]')
   .replace('src="img/logo.png"', 'src={files["img/logo.png"]}')
   .replace(/src=\{\s*("img\/"\s*\+[^}]+)\}/g, "src={files[$1]}");
 const js = esbuild.buildSync({
@@ -41,4 +43,4 @@ const page = read("dist/index.html")
     () =>
       "<script>" + js.replace(/<\/script/gi, "<\\/script") + "</script></body>",
   );
-fs.writeFileSync(process.argv[2] || "Respect-Realty-3.10.html", page);
+fs.writeFileSync(process.argv[2] || "Respect-Realty-3.11.html", page);

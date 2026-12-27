@@ -1,8 +1,8 @@
-# Respect Realty · Phase 3.10
+# Respect Realty · Phase 3.11
 
 Armenian, English and Russian React prototype with a partial catalog. No CRM or live submissions.
 Use Node.js 24. Run `npm ci`, `npm test`, `npm run build`, then `npm start`.
-Open http://127.0.0.1:4187 or the built dist/index.html.
+Open http://127.0.0.1:4187 through a local server (the split build needs HTTP).
 
 Keep dist/index.html, dist/style.css and dist/img under version control.
 GitHub Actions rebuilds dist/main.js and deploys dist on pushes to main.
@@ -27,3 +27,9 @@ The calculator uses a nominal annual rate divided by 12, monthly payments in arr
 The header stores respectLanguage and respectCurrency locally. Default: Armenian and original listing currency (AMD for new units, USD for resale and rentals). Select AMD or USD for a common display currency. Owner requests keep their own explicit currency.
 Search URLs always use original market amounts and stable Armenian district/project identifiers. Mortgage payments are calculated before display conversion.
 The fixed snapshot is 360.04 AMD per USD, dated 2026-12-01 ([CBA archive](https://www.cba.am/hy/exchange-rates-archive)). No live feed. Update the rate, date and tests together.
+
+## Armenian analytics demo
+
+Open /#admin on the local server or /respect-realty/#admin on Pages. This unlisted route is PUBLIC. It has no authentication and must never receive any private information. No tracking, real inquiries, or backend services are connected. All counts are synthetic. The public site retains its language setting when leaving the Armenian dashboard.
+
+The last 7, 30 or 90 complete Yerevan days are compared with the preceding equal window. Unique visitors use a set of simulated IDs across the whole period. Listing counts track actions, not current favorite balances. Search matches come from the sample catalog. Phone clicks are not calls. The CSV contains the current table, filters and sort order. Recharts and TanStack Table load only on the admin route.

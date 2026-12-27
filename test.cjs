@@ -6,7 +6,8 @@ const src = fs
   .split("createRoot(document.getElementById")[0];
 const code = buildSync({
   stdin: {
-    contents: src + "\nexport {App,results,apartments,data};",
+    contents:
+      src + "\nexport {App,results,apartments,data,demoQueries,demoCatalog};",
     loader: "jsx",
     resolveDir: __dirname,
   },
@@ -204,4 +205,52 @@ preferences.respectCurrency = "EUR";
 assert.ok(html("#item/636").includes("900 $"));
 console.log(
   renders + " localized renders passed, including price and payment checks",
+);
+
+const { demoQueries, demoCatalog } = mod.exports;
+const { report, calendarDay, formatDay } = require("./analytics.js");
+const end = calendarDay(Date.parse("2026-12-27T20:01:00Z")) - 1;
+assert.equal(formatDay(end, true), "27.12.2026");
+assert.equal(demoCatalog.length, 7);
+assert.ok(demoQueries.some((q) => q.matches === 0));
+assert.ok(demoQueries.some((q) => q.matches > 0));
+for (const q of demoQueries) {
+  const page = html(q.link);
+  assert.equal(page.includes("Համապատասխան արդյունք չկա"), !q.matches);
+}
+for (const days of [7, 30, 90]) {
+  const a = report(days, demoCatalog, demoQueries, end);
+  const b = report(days, demoCatalog, demoQueries, end - days);
+  assert.equal(a.start, b.end + 1);
+  assert.equal(a.daily.length, days);
+  assert.equal(
+    a.totals.unique,
+    new Set(a.daily.flatMap((x) => x.visitors)).size,
+  );
+  assert.ok(a.totals.unique < a.daily.reduce((s, x) => s + x.unique, 0));
+  assert.ok(a.totals.unique < a.totals.visits);
+  for (const field of ["views", "leads", "calls", "adds", "removes"]) {
+    assert.equal(
+      a.totals[field],
+      a.listings.reduce((s, x) => s + x[field], 0),
+    );
+  }
+  assert.equal(
+    a.totals.searches,
+    a.terms.reduce((s, q) => s + q.count, 0),
+  );
+  assert.equal(
+    a.totals.empty,
+    a.terms.filter((q) => !q.matches).reduce((s, q) => s + q.count, 0),
+  );
+  assert.deepEqual(
+    a.daily.slice(-7),
+    report(7, demoCatalog, demoQueries, end).daily,
+  );
+}
+assert.throws(() => report(1, demoCatalog, demoQueries), RangeError);
+assert.ok(!html("#home").includes("#admin"));
+assert.ok(html("#admin/missing").includes("404"));
+console.log(
+  "Analytics: Yerevan day boundary, 8 searches, 3 comparison windows, deduplication, totals and routing passed",
 );

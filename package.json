@@ -2,13 +2,16 @@
   "private": true,
   "scripts": {
     "test": "node test.cjs",
-    "build": "esbuild src.jsx --bundle --minify --outfile=dist/main.js",
+    "build": "node build.cjs",
     "start": "python3 -m http.server 4187 --bind 127.0.0.1 --directory dist"
   },
   "dependencies": {
     "esbuild": "^0.28.2",
     "lucide-react": "^1.96.0",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "react-dom": "^19.3.1",
+    "react-is": "19.2.8",
+    "recharts": "3.10.0",
+    "@tanstack/react-table": "8.21.3"
   }
 }
