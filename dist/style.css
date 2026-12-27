@@ -1520,12 +1520,18 @@ a.wine,
   font-weight: 600;
 }
 .preferences label {
+  font-size: inherit;
   position: relative;
   height: 40px;
   gap: 3px;
   padding: 0 8px;
 }
 .preferences select {
+  padding: 0;
+  border: 0;
+  margin: 0;
+  height: 100%;
+  font: inherit;
   appearance: none;
   cursor: pointer;
   font-weight: inherit;
@@ -1653,4 +1659,12 @@ header .tools {
   .preferences label:first-child svg {
     right: 1px;
   }
+}
+
+@media (min-width:651px) and (max-width:740px) {
+  header .tools .primary {font-size:.85rem;padding:0 12px;white-space:nowrap}
+  header .tools .primary svg {display:none}
+}
+@media (max-width:370px) {
+  header .fav b {right:0}
 }
