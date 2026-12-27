@@ -1221,7 +1221,14 @@ button.address {
   font-size: clamp(1.02rem, 1.43vw, 1.22rem);
   line-height: 1.4;
   text-wrap: balance;
-  align-self: center;
+  align-self: stretch;
+  display: grid;
+  place-items: center;
+}
+@media (min-width: 581px) {
+  .serviceGrid article:first-child h3 {
+    max-width: 10em;
+  }
 }
 .serviceGrid article:nth-child(even) :is(svg, h3) {
   color: #786050;
@@ -1232,7 +1239,10 @@ button.address {
   text-wrap: pretty;
 }
 .serviceLink {
-  align-self: end;
+  align-self: stretch;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   font-weight: bold;
   font-size: 14px;
   line-height: 1.5;
@@ -1372,8 +1382,15 @@ dialog .primary {
   flex-direction: column;
   justify-content: space-between;
 }
+.mini button {
+  flex: 0 0 auto;
+}
 .fields :is(input, select) {
-  min-height: 50px;
+  box-sizing: border-box;
+  height: 52px;
+  min-height: 52px;
+  margin-block: auto 0;
+  flex: none;
 }
 #inventory,
 .page [aria-invalid="true"] {
