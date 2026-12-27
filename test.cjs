@@ -362,3 +362,19 @@ assert.ok(renovation.includes("Նորոգման կարևորագույն սկզ�
 assert.equal((renovation.match(/class="renoDot"/g) || []).length, 4);
 assert.ok(!html("#home").includes("#compare"));
 assert.ok(html("#home").includes("projectStrip"));
+const services = html("#home")
+  .split('class="serviceGrid"')[1]
+  .split("</section>")[0];
+assert.equal((services.match(/<article/g) || []).length, 4);
+for (const link of [
+  "#list?type=1",
+  "#renovation",
+  "#list?type=2",
+  "https://www.instagram.com/respect_cleaning_services",
+])
+  assert.ok(services.includes('href="' + link + '"'), link);
+assert.ok(
+  html("#renovation").includes(
+    "https://www.instagram.com/respect_construction",
+  ),
+);

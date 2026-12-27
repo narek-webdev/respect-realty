@@ -24,6 +24,10 @@ import React, { useState as state, useEffect as effect, useRef } from "react";
 import { createRoot } from "react-dom/client";
 import {
   Heart,
+  HousePlus,
+  PaintRoller,
+  Sparkles,
+  ArrowUpRight,
   History,
   Map as MapIcon,
   Menu,
@@ -528,7 +532,8 @@ function Card({ p }) {
           </div>
           {p.type > 0 && (
             <small>
-              {p.rooms} {tr("սենյակ ·")} {p.area} {tr("մ² · ID")} {p.id}
+              {p.rooms} {tr("սենյակ ·")} {p.area} {tr("մ² · ID")} {p.id} ·{" "}
+              {tr(p.building)}
               {p.type === 2 ? " " + tr("· Ժամկետը ճշտել") : ""}
             </small>
           )}
@@ -551,6 +556,64 @@ function showLocation() {
   const panel = document.getElementById("location");
   panel?.scrollIntoView({ block: "center" });
   panel?.querySelector("a")?.focus({ preventScroll: true });
+}
+const serviceCards = [
+  [
+    HousePlus,
+    "Անշարժ գույքի գնում",
+    "Համեմատեք բնակարանները, տներն ու կոմերցիոն տարածքները։ Մեր մասնագետը կօգնի ընտրել գույքը և կուղեկցի մինչև գործարքի ավարտը։",
+    href(1),
+    "Դիտել վաճառքի գույքերը",
+  ],
+  [
+    PaintRoller,
+    "Վերանորոգման ծառայություններ",
+    "Կատարում ենք ինչպես կոսմետիկ, այնպես էլ ամբողջական վերանորոգում։ Նախապես համաձայնեցնում ենք նյութերը, բյուջեն և ժամկետները։",
+    "#renovation",
+    "Դիտել աշխատանքները",
+  ],
+  [
+    KeyRound,
+    "Անշարժ գույքի վարձակալություն",
+    "Գտեք վարձով բնակարան կամ աշխատանքային տարածք՝ ըստ ձեր բյուջեի, նախընտրած շրջանի և անհրաժեշտ մակերեսի։",
+    href(2),
+    "Դիտել վարձով գույքերը",
+  ],
+  [
+    Sparkles,
+    "Մաքրության ծառայություններ",
+    "Մաքրում ենք բնակարաններ և առևտրային տարածքներ։ Մեր թիմի հետ ճշտեք աշխատանքների ծավալը և ձեզ հարմար օրը։",
+    "https://www.instagram.com/respect_cleaning_services",
+    "Կապվել Instagram-ում",
+  ],
+];
+function HomeServices() {
+  const { tr } = useLocale();
+  return (
+    <section className="offering" aria-labelledby="serviceTitle">
+      <h2 id="serviceTitle">{tr("Մեր ծառայությունները")}</h2>
+      <div className="serviceGrid">
+        {serviceCards.map(([Icon, title, body, to, cta]) => {
+          const external = to.startsWith("https:");
+          return (
+            <article key={title}>
+              <Icon aria-hidden="true" />
+              <h3>{tr(title)}</h3>
+              <p>{tr(body)}</p>
+              <a
+                className="serviceLink"
+                href={to}
+                {...(external ? { target: "_blank", rel: "noreferrer" } : {})}
+              >
+                {tr(cta)}
+                {external ? <ArrowUpRight /> : <ChevronRight />}
+              </a>
+            </article>
+          );
+        })}
+      </div>
+    </section>
+  );
 }
 function Home() {
   const { tr } = useLocale();
@@ -596,12 +659,6 @@ function Home() {
         />
       </section>
       <div className="wrap group">
-        <div className="shelfLinks">
-          <a href="#recent">
-            <History />
-            {tr("Վերջերս դիտված գույքեր")}
-          </a>
-        </div>
         <RecentHome />
         <div className="shortcuts">
           <a href="#developers">
@@ -613,10 +670,24 @@ function Home() {
             {tr("Բնակարաններ կառուցապատողից")} <ChevronRight />
           </a>
         </div>
-        <div className="row">
-          <h2>{tr("Վաճառք և վարձակալություն")}</h2>
+        <div className="marketPair">
+          {[1, 2].map((type) => (
+            <section key={type}>
+              <div className="row">
+                <h2>{tr(heads[type])}</h2>
+                <a href={href(type)}>
+                  {tr("Տեսնել բոլորը")}
+                  <ChevronRight />
+                </a>
+              </div>
+              {data
+                .filter((p) => p.type === type)
+                .map((p) => (
+                  <Card p={p} key={p.id} />
+                ))}
+            </section>
+          ))}
         </div>
-        <Grid items={data.filter((p) => p.type)} />
         <Rail title={tr("Կառուցապատողներ")} all="#developers">
           {developers.map((d) => (
             <a className="devTile" key={d.id} href={"#developer/" + d.id}>
@@ -624,21 +695,7 @@ function Home() {
             </a>
           ))}
         </Rail>
-        <div className="workCall">
-          <img loading="lazy" src={asset("rhome.webp")} alt="" />
-          <div>
-            <h2>{tr("Վերանորոգում")}</h2>
-            <p>
-              {tr(
-                "Նյութերի ընտրությունից մինչև վերջնական հարդարում՝ մեկ թիմի հետ։",
-              )}
-            </p>
-            <a className="primary" href="#renovation">
-              {tr("Դիտել ծառայությունը")}
-              <ChevronRight />
-            </a>
-          </div>
-        </div>
+        <HomeServices />
       </div>
     </>
   );
@@ -1700,6 +1757,14 @@ function Service({ route }) {
                     "Բնակարանի նորոգումը սկսում ենք ձեր ցանկություններից։ Միասին ընտրում ենք նյութերը, համաձայնեցնում ծախսերն ու ժամկետները և կազմակերպում աշխատանքը մինչև վերջնական հարդարումը։",
                   )}
                 </p>
+                <a
+                  className="studioProfile"
+                  href="https://www.instagram.com/respect_construction"
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  Respect Construction · Instagram <ArrowUpRight />
+                </a>
                 <div className="renoActions">
                   <button
                     className="primary"
@@ -1933,7 +1998,7 @@ function App() {
     <Locale.Provider value={prefs}>
       <context.Provider value={{ saved, toggle, open, recent, setRecent }}>
         <Shell current={current} route={route}>
-          <div key={hash}>
+          <div key={hash} data-page={hash.slice(1) || "home"}>
             {path.split("/").length > 2 ||
             (!["item", "developer", "apartment", "plan", "calc"].includes(
               route,

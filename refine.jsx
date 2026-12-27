@@ -543,7 +543,7 @@ export function useReveals(hash) {
     );
     document
       .querySelectorAll(
-        "main :is(.newHomes,.shortcuts,.grid>article,.workCall,.railSection,.principles>article,.voices article,.mapBlock,.devs>a,.services>div,.renoIntro>*,.spec)",
+        "main :is(.newHomes,.shortcuts,.grid>article,.marketPair>section,.serviceGrid>article,.railSection,.principles>article,.voices article,.mapBlock,.devs>a,.services>div,.renoIntro>*,.spec)",
       )
       .forEach((el, i) => {
         if (el.getBoundingClientRect().top < window.innerHeight * 0.96) return;
