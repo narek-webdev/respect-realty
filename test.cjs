@@ -162,3 +162,46 @@ for (const args of [
 console.log(
   "14 additional route/filter checks, 32 schedules, 2 reference payments and 4 invalid loan cases passed",
 );
+
+const preferences = {};
+global.localStorage = { getItem: (key) => preferences[key] ?? null };
+const visible = (page) => page.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ");
+let renders = 0;
+for (const language of ["hy", "en", "ru"]) {
+  preferences.respectLanguage = language;
+  for (const currency of ["original", "AMD", "USD"]) {
+    preferences.respectCurrency = currency;
+    for (const path of [
+      ...Object.keys(cases),
+      "#item/firdus",
+      "#item/gyur",
+      "#list?type=0&place=Կենտրոն",
+      "#list?type=2&max=10",
+      "#list?type=0&project=Անտառ",
+    ]) {
+      const page = html(path);
+      const body = visible(page);
+      if (language !== "hy") {
+        const leak = body.match(/.{0,25}[Ա-ֆ].{0,35}/g);
+        assert.ok(!leak, language + " " + path + " " + leak);
+      }
+      if (path.startsWith("#calc/") && currency !== "original") {
+        assert.equal((page.match(/scope="row"/g) || []).length, 120);
+        assert.ok(page.includes("360.04"));
+      }
+      if (path === "#item/2791" && currency === "AMD")
+        assert.match(body, /81[ ,]009[ ,]000 ֏/);
+      if (path === "#item/636" && currency === "AMD")
+        assert.match(body, /324[ ,]036 ֏/);
+      if (path === "#apartment/c1-02" && currency === "USD")
+        assert.ok(body.includes("$"));
+      renders++;
+    }
+  }
+}
+preferences.respectLanguage = "constructor";
+preferences.respectCurrency = "EUR";
+assert.ok(html("#item/636").includes("900 $"));
+console.log(
+  renders + " localized renders passed, including price and payment checks",
+);

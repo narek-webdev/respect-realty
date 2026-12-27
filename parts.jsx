@@ -1,11 +1,13 @@
+import { useLocale, Rate } from "./locale.jsx";
 import React, { useState, useRef, useLayoutEffect } from "react";
 import { MapPin, ExternalLink, Printer } from "lucide-react";
 import { schedule } from "./market.js";
 
 export function MapPanel({ p }) {
+  const { tr, lang } = useLocale();
   const [open, set] = useState(false);
-  const label = p.verifiedAddress || p.place;
-  const q = encodeURIComponent("Երևան, " + label);
+  const label = tr(p.verifiedAddress || p.place);
+  const q = encodeURIComponent(tr("Երևան,") + " " + label);
   return (
     <section className="mapBlock">
       <div className="mapHead">
@@ -15,8 +17,10 @@ export function MapPanel({ p }) {
           </h2>
           <p>
             {p.verifiedAddress
-              ? "Հաստատված հասցե"
-              : "Նշված է միայն շրջանը։ Գույքի ճշգրիտ դիրքը ճշտեք գործակալի հետ։"}
+              ? tr("Հաստատված հասցե")
+              : tr(
+                  "Նշված է միայն շրջանը։ Գույքի ճշգրիտ դիրքը ճշտեք գործակալի հետ։",
+                )}
           </p>
         </div>
         <div className="mapActions">
@@ -25,7 +29,7 @@ export function MapPanel({ p }) {
             aria-expanded={open}
             onClick={() => set(!open)}
           >
-            {open ? "Փակել քարտեզը" : "Ցույց տալ քարտեզը"}
+            {open ? tr("Փակել քարտեզը") : tr("Ցույց տալ քարտեզը")}
           </button>
           <a
             className="wine"
@@ -39,12 +43,14 @@ export function MapPanel({ p }) {
       </div>
       {open && (
         <iframe
-          title={"Քարտեզ · " + label}
+          title={tr("Քարտեզ ·") + " " + label}
           referrerPolicy="no-referrer-when-downgrade"
           src={
             "https://maps.google.com/maps?q=" +
             q +
-            "&hl=hy&z=" +
+            "&hl=" +
+            lang +
+            "&z=" +
             (p.verifiedAddress ? 16 : 13) +
             "&output=embed"
           }
@@ -55,6 +61,7 @@ export function MapPanel({ p }) {
 }
 
 export function Drawing({ zoom, setZoom, src, title }) {
+  const { tr } = useLocale();
   const box = useRef(null),
     last = useRef(1),
     drag = useRef(null);
@@ -72,7 +79,7 @@ export function Drawing({ zoom, setZoom, src, title }) {
       className="canvas"
       tabIndex={0}
       ref={box}
-      aria-label="Հատակագիծ․ շարժեք սլաքներով կամ քաշեք"
+      aria-label={tr("Հատակագիծ․ շարժեք սլաքներով կամ քաշեք")}
       onDoubleClick={() => setZoom(zoom === 1 ? 2 : 1)}
       onPointerDown={(e) => {
         if (e.pointerType === "touch" || e.button !== 0) return;
@@ -99,12 +106,10 @@ export function Drawing({ zoom, setZoom, src, title }) {
 }
 
 const titles = ["Անուիտետային", "Տարբերակված"];
-export function Payments({ loan, rate, years, cur, price, down }) {
+export function Payments({ loan, rate, years, type, price, down }) {
+  const { tr, money } = useLocale();
   const [method, select] = useState(0);
-  const fmt = (n) =>
-    n.toLocaleString("fr-FR", {
-      maximumFractionDigits: cur.includes("$") ? 2 : 0,
-    }) + cur;
+  const fmt = (n) => money(n, type);
   const options = [false, true].map((mode) =>
     schedule(loan, rate, years, mode),
   );
@@ -115,21 +120,25 @@ export function Payments({ loan, rate, years, cur, price, down }) {
       <div className="methods">
         {options.map(({ rows, interest }, i) => (
           <button key={i} aria-pressed={method === i} onClick={() => select(i)}>
-            <strong>{titles[i]}</strong>
+            <strong>{tr(titles[i])}</strong>
             <small>
-              {i ? "Առաջին և վերջին վճարներ" : "Հավասար ամսական վճար"}
+              {i ? tr("Առաջին և վերջին վճարներ") : tr("Հավասար ամսական վճար")}
             </small>
             <b>
               {fmt(rows[0].payment)}
               {i ? " → " + fmt(rows.at(-1).payment) : ""}
             </b>
-            <span>Տոկոսագումար՝ {fmt(interest)}</span>
+            <span>
+              {tr("Տոկոսագումար՝")} {fmt(interest)}
+            </span>
           </button>
         ))}
       </div>
       <div className="paperOnly">
-        <h2>Respect Realty · {titles[method]}</h2>Գին՝ {fmt(price)} · Կանխավճար՝{" "}
-        {fmt(down)} · {rate}% տարեկան · {years} տարի
+        <Rate />
+        <h2>Respect Realty · {tr(titles[method])}</h2>
+        {tr("Գին՝")} {fmt(price)} {tr("· Կանխավճար՝")} {fmt(down)} · {rate}
+        {tr("% տարեկան ·")} {years} {tr("տարի")}
       </div>
       <div className="breakdown">
         <div
@@ -141,34 +150,43 @@ export function Payments({ loan, rate, years, cur, price, down }) {
         </div>
         <div className="legend">
           <span>
-            Մայր գումար <b>{fmt(loan)}</b>
+            {tr("Մայր գումար")} <b>{fmt(loan)}</b>
           </span>
           <span>
-            Տոկոսներ <b>{fmt(interest)}</b>
+            {tr("Տոկոսներ")} <b>{fmt(interest)}</b>
           </span>
           <span>
-            Ընդամենը վարկի դիմաց <b>{fmt(total)}</b>
+            {tr("Ընդամենը վարկի դիմաց")} <b>{fmt(total)}</b>
           </span>
         </div>
         <button className="primary" onClick={() => window.print()}>
-          <Printer /> Տպել / Պահել PDF
+          <Printer /> {tr("Տպել / Պահել PDF")}
         </button>
       </div>
       <p>
-        Մոտավոր հաշվարկ՝ ֆիքսված տոկոսադրույքով, առանց հավելյալ վճարների։ Թվերը
-        կլորացված են։
+        {tr(
+          "Մոտավոր հաշվարկ՝ ֆիքսված տոկոսադրույքով, առանց հավելյալ վճարների։ Թվերը կլորացված են։",
+        )}
       </p>
-      <h2>Վճարումների գրաֆիկ · {rows.length} ամիս</h2>
+      <h2>
+        {tr("Վճարումների գրաֆիկ ·")} {rows.length} {tr("ամիս")}
+      </h2>
       <div
         className="scrollTable"
         tabIndex={0}
         role="region"
-        aria-label="Ամսական վճարումներ"
+        aria-label={tr("Ամսական վճարումներ")}
       >
         <table>
           <thead>
             <tr>
-              {["Ամիս", "Վճար", "Մայր գումար", "Տոկոս", "Մնացորդ"].map((t) => (
+              {[
+                tr("Ամիս"),
+                tr("Վճար"),
+                tr("Մայր գումար"),
+                tr("Տոկոս"),
+                tr("Մնացորդ"),
+              ].map((t) => (
                 <th scope="col" key={t}>
                   {t}
                 </th>

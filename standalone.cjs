@@ -41,4 +41,4 @@ const page = read("dist/index.html")
     () =>
       "<script>" + js.replace(/<\/script/gi, "<\\/script") + "</script></body>",
   );
-fs.writeFileSync(process.argv[2] || "Respect-Realty-3.9.html", page);
+fs.writeFileSync(process.argv[2] || "Respect-Realty-3.10.html", page);

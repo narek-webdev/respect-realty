@@ -1,6 +1,6 @@
-# Respect Realty · Phase 3.9
+# Respect Realty · Phase 3.10
 
-Armenian React prototype with a partial catalog. No CRM or live submissions.
+Armenian, English and Russian React prototype with a partial catalog. No CRM or live submissions.
 Use Node.js 24. Run `npm ci`, `npm test`, `npm run build`, then `npm start`.
 Open http://127.0.0.1:4187 or the built dist/index.html.
 
@@ -19,5 +19,11 @@ The developer catalog is partial. Services use draft copy and illustrative image
 Owner form validation is local. No photos or contact details are transmitted.
 
 Map searches use the district only unless verifiedAddress is provided. The Google Maps link remains available separately.
-Printed schedules use the browser's Save as PDF. Currency is inherited from the selected listing; no currency conversion.
+Printed schedules use the browser's Save as PDF.
 The calculator uses a nominal annual rate divided by 12, monthly payments in arrears, fixed rate, no commissions. Rounding is for display.
+
+## Language and display currency
+
+The header stores respectLanguage and respectCurrency locally. Default: Armenian and original listing currency (AMD for new units, USD for resale and rentals). Select AMD or USD for a common display currency. Owner requests keep their own explicit currency.
+Search URLs always use original market amounts and stable Armenian district/project identifiers. Mortgage payments are calculated before display conversion.
+The fixed snapshot is 360.04 AMD per USD, dated 2026-12-01 ([CBA archive](https://www.cba.am/hy/exchange-rates-archive)). No live feed. Update the rate, date and tests together.
