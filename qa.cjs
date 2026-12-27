@@ -81,7 +81,7 @@ function layoutAudit() {
   if (document.querySelector('a[href="#compare"],.compareBtn'))
     record("obsolete action");
   for (const el of all(
-    "h1,h2,h3,button,footer a,.cardTitle,.copy,.shelfLinks a,.phoneDock a,.info a,.serviceLink,.marketPair section,.controls,.ad-wrap,.bar,.foot,.shortcuts,.devs a,.fields,.filterBody,.ranges,.filterBottom,dialog[open],.menu,.grid:not(.group .grid),.principles article,.serviceGrid article,.price,.mapHead,.switchRow,.seg,.facts,.methods,.inventoryRow,.renoIntro,.row,.tabs,.mobileMarket,.pickOptions,.ad-kpis,.ad-intro",
+    "h1,h2,h3,button,footer a,.cardTitle,.copy,.shelfLinks a,.phoneDock a,.info a,.serviceLink,.marketPair section,.controls,.ad-wrap,.bar,.foot,.shortcuts,.devs a,.fields,.filterBody,.ranges,.filterBottom,dialog[open],.menu,.grid:not(.group .grid),.principles article,.serviceGrid article,.price,.mapHead,.switchRow,.seg,.seg a,.facts,.methods,.inventoryRow,.renoIntro,.row,.tabs,.mobileMarket,.pickOptions,.ad-kpis,.ad-intro",
   )) {
     if (
       !el.clientWidth ||

@@ -1569,3 +1569,13 @@ header .tools .primary {
     min-height: 36px;
   }
 }
+
+.switchRow .seg {
+  max-width: 100%;
+  flex-wrap: wrap;
+}
+.switchRow .seg a {
+  flex: 1 0 auto;
+  white-space: nowrap;
+  justify-content: center;
+}
