@@ -1,0 +1,164 @@
+const { buildSync } = require("esbuild"),
+  fs = require("node:fs"),
+  assert = require("node:assert/strict");
+const src = fs
+  .readFileSync("src.jsx", "utf8")
+  .split("createRoot(document.getElementById")[0];
+const code = buildSync({
+  stdin: {
+    contents: src + "\nexport {App,results,apartments,data};",
+    loader: "jsx",
+    resolveDir: __dirname,
+  },
+  bundle: true,
+  write: false,
+  platform: "node",
+  format: "cjs",
+  packages: "external",
+}).outputFiles[0].text;
+const mod = { exports: {} };
+new Function("module", "require", code)(mod, require);
+const { App, results, apartments, data } = mod.exports;
+const html = (hash) => {
+  global.location = { hash };
+  return require("react-dom/server")
+    .renderToStaticMarkup(require("react").createElement(App))
+    .split("<main>")[1]
+    .split("</main>")[0];
+};
+const cases = {
+  "#list?type=1": "#item/2791",
+  "#list?type=2": "#item/636",
+  "#calc": "Հիփոթեքային հաշվիչ",
+  "#calc/2791": "225000",
+  "#home": "Նորակառույցներ",
+  "#developers": "#developer/arm-construct",
+  "#developer/arm-construct": "#item/opus",
+  "#developer/artcompany": "#item/gyur",
+  "#list?type=0": "#item/firdus",
+  "#item/opus": "#apartment/c1-02",
+  "#item/antar": "Ճշտել տարբերակները",
+  "#apartment/c1-02": "#calc/c1-02",
+  "#plan/opus-c1": "#apartment/c1-02",
+  "#calc/c1-02": "40000000",
+  "#calc/opus": "40000000",
+  "#list?type=0&view=units": "#apartment/c1-02",
+  "#list?type=0&code=C1-02": "#apartment/c1-02",
+  "#list?type=1&code=2791": "#item/2791",
+  "#item/636": "900 $",
+  "#item/2791": "75 մ²",
+  "#contact": "tel:+37443184000",
+  "#about": "#contact",
+  "#renovation": "Քննարկել",
+  "#submit-property": "Գործարք",
+  "#bad": "404",
+  "#item/missing": "404",
+  "#saved": "Դեռ գույք",
+  "#list?view=units&project=OPUS+Residences&max=1": "#item/opus",
+};
+for (const [hash, match] of Object.entries(cases)) {
+  const page = html(hash);
+  assert.ok(page.includes(match), hash + " expected " + match);
+  for (const [, path] of page.matchAll(/src="(img\/[^"]+)"/g))
+    assert.ok(fs.existsSync("dist/" + path), path);
+}
+const sample = [
+  ...apartments,
+  { ...apartments[0], id: "test", status: "sold" },
+];
+for (const [f, expected] of [
+  [{ view: "units" }, ["c1-02"]],
+  [{ view: "units", sold: "1" }, ["c1-02", "test"]],
+  [{ project: "Անտառ", view: "units" }, []],
+  [{ max: 39999999 }, []],
+  [{ max: 40000000, rooms: 2, area: 47.65 }, ["opus"]],
+  [{ area: 48 }, []],
+  [{ type: 2 }, ["636"]],
+  [{ type: 1 }, ["2791"]],
+])
+  assert.deepEqual(
+    results(data, sample, f).map((p) => p.id),
+    expected,
+  );
+console.log("28 rendered routes and 8 search cases passed");
+
+const market = {};
+new Function(
+  "exports",
+  "module",
+  buildSync({
+    entryPoints: ["market.js"],
+    bundle: true,
+    write: false,
+    platform: "node",
+    format: "cjs",
+  }).outputFiles[0].text,
+)({}, market);
+const { schedule, cleanFilters } = market.exports;
+const all = [...data, ...apartments];
+assert.deepEqual(cleanFilters({ type: 2, code: " #C1 – 02 ", max: "1" }, all), {
+  type: 0,
+  code: "c1-02",
+  view: "units",
+});
+assert.deepEqual(cleanFilters({ type: 0, code: " 636 " }, all), {
+  type: 2,
+  code: "636",
+});
+assert.deepEqual(
+  cleanFilters({ type: 2, view: "units", project: "OPUS", max: "900" }, all),
+  { type: 2, max: "900" },
+);
+assert.ok(html("#list?type=1&max=222").includes("Հանել գնի սահմանը"));
+assert.ok(html("#list?code=%23C1-02").includes("#apartment/c1-02"));
+assert.ok(html("#list?code=unknown").includes("Համապատասխան արդյունք չկա"));
+for (const path of ["item/opus", "item/2791", "item/636", "apartment/c1-02"]) {
+  const view = html("#" + path);
+  assert.ok(
+    view.includes("google.com/maps/search/") && !view.includes("<iframe"),
+  );
+}
+for (const path of ["calc", "calc/2791", "calc/c1-02"]) {
+  const view = html("#" + path);
+  assert.equal((view.match(/scope="row"/g) || []).length, 120);
+  assert.ok(view.includes("Պահել PDF"));
+}
+assert.ok(html("#calc/636").includes("404"));
+assert.equal(schedule(1200, 0, 1).rows[0].payment, 100);
+assert.ok(
+  Math.abs(schedule(100000, 6, 30).rows[0].payment - 599.550525) < 0.00001,
+);
+for (const years of [1, 10, 30, 50])
+  for (const rate of [0, 0.01, 12, 100])
+    for (const mode of [false, true]) {
+      const loan = 40000000;
+      const { rows, total, interest } = schedule(loan, rate, years, mode);
+      assert.equal(rows.length, years * 12);
+      assert.equal(rows.at(-1).balance, 0);
+      assert.ok(
+        Math.abs(rows.reduce((s, v) => s + v.principal, 0) - loan) < 0.001,
+      );
+      assert.ok(
+        Math.abs(rows.reduce((s, v) => s + v.payment, 0) - total) < 0.001,
+      );
+      if (mode)
+        assert.ok(
+          Math.abs(interest - (loan * (rate / 1200) * (rows.length + 1)) / 2) <
+            0.001,
+        );
+      rows.forEach((v, i) => {
+        assert.ok(v.principal >= 0 && v.fee >= 0 && v.balance >= 0);
+        if (i) assert.ok(rows[i - 1].balance >= v.balance);
+        if (!mode) assert.ok(Math.abs(rows[0].payment - v.payment) < 0.001);
+      });
+    }
+for (const args of [
+  [0, 5, 1],
+  [100, -1, 1],
+  [100, 10, 1.5],
+  [100, 10, 51],
+])
+  assert.throws(() => schedule(...args), RangeError);
+console.log(
+  "14 additional route/filter checks, 32 schedules, 2 reference payments and 4 invalid loan cases passed",
+);
