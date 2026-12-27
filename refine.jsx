@@ -323,7 +323,7 @@ export function Rail({ title, children, all }) {
     </section>
   );
 }
-export function Hero({ children, slides, mobile }) {
+export function ProjectSlider({ slides, actions }) {
   const { tr } = useLocale();
   const [slide, set] = useState(0),
     [ready, prepare] = useState(false);
@@ -357,7 +357,7 @@ export function Hero({ children, slides, mobile }) {
   }, [running, count, slide]);
   return (
     <div
-      className="hero showcase"
+      className="projectsWide showcase"
       data-running={running}
       onTouchStart={(e) => {
         start.current =
@@ -378,22 +378,23 @@ export function Hero({ children, slides, mobile }) {
       <div className="scenery" aria-hidden="true">
         {slides.map(
           ({ src }, i) =>
-            (i === 0 || ready) && (
+            (i === slide ||
+              i === (slide + count - 1) % count ||
+              (ready && i === (slide + 1) % count)) && (
               <img
                 key={src}
                 src={src}
                 alt=""
-                srcSet={
-                  i === 0 ? mobile + " 768w, " + src + " 1600w" : undefined
-                }
-                sizes={i === 0 ? "100vw" : undefined}
                 className={i === slide ? "current" : ""}
-                fetchPriority={i === 0 ? "high" : "low"}
+                loading="lazy"
+                fetchPriority="low"
               />
             ),
         )}
       </div>
-      <div className="wrap">{children}</div>
+      <div className="wideActions" key={slide}>
+        {actions(slides[slide].p)}
+      </div>
       <div className="heroFoot">
         <a
           className="slideInfo"
@@ -411,23 +412,17 @@ export function Hero({ children, slides, mobile }) {
         <div className="slideNav">
           <button
             type="button"
-            aria-label={tr("Նախորդ") + " · " + tr("Նկար")}
+            aria-label={tr("Նախորդ") + " · " + tr("Նորակառույցներ")}
             onClick={() => jump(slide - 1)}
           >
             <ChevronLeft />
           </button>
-          {slides.map(({ src }, i) => (
-            <button
-              type="button"
-              key={src}
-              aria-pressed={slide === i}
-              aria-label={tr("Նկար") + " " + (i + 1)}
-              onClick={() => jump(i)}
-            />
-          ))}
+          <span>
+            {String(slide + 1).padStart(2, "0")} / {count}
+          </span>
           <button
             type="button"
-            aria-label={tr("Հաջորդ") + " · " + tr("Նկար")}
+            aria-label={tr("Հաջորդ") + " · " + tr("Նորակառույցներ")}
             onClick={() => jump(slide + 1)}
           >
             <ChevronRight />

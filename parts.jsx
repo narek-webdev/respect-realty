@@ -5,7 +5,7 @@ import { schedule } from "./market.js";
 
 export function MapPanel({ p }) {
   const { tr, lang } = useLocale();
-  const [provider, setProvider] = useState(null);
+
   const label = tr(p.verifiedAddress || p.place);
   const city = p.place === "Դիլիջան" ? p.place : "Երևան";
   const q = encodeURIComponent(
@@ -39,7 +39,7 @@ export function MapPanel({ p }) {
         zoom,
     },
   ];
-  const active = maps.find((m) => m.name === provider);
+
   return (
     <section className="mapBlock" id="location">
       <div className="mapHead">
@@ -55,42 +55,23 @@ export function MapPanel({ p }) {
                 )}
           </p>
         </div>
-        <div className="mapChoices">
-          {maps.map((m) => (
-            <div key={m.name}>
-              <button
-                type="button"
-                aria-expanded={provider === m.name}
-                onClick={() => setProvider(provider === m.name ? null : m.name)}
-              >
-                {m.name}
-              </button>
-              <a
-                href={m.url}
-                target="_blank"
-                rel="noreferrer"
-                aria-label={m.name + " · " + tr("Բացել նոր ներդիրում")}
-                title={tr("Բացել նոր ներդիրում")}
-              >
-                <ExternalLink />
-              </a>
-            </div>
-          ))}
-        </div>
       </div>
-      {active && (
-        <>
-          <iframe
-            key={provider}
-            title={active.name + " · " + label}
-            referrerPolicy="strict-origin-when-cross-origin"
-            src={active.embed}
-          />
-          <button className="wine" onClick={() => setProvider(null)}>
-            {tr("Փակել քարտեզը")}
-          </button>
-        </>
-      )}
+      <div className="autoMaps">
+        {maps.map((m) => (
+          <section key={m.name}>
+            <a className="wine" href={m.url} target="_blank" rel="noreferrer">
+              {m.name}
+              <ExternalLink />
+            </a>
+            <iframe
+              loading="lazy"
+              title={m.name + " · " + label}
+              referrerPolicy="strict-origin-when-cross-origin"
+              src={m.embed}
+            />
+          </section>
+        ))}
+      </div>
     </section>
   );
 }

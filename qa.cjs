@@ -21,6 +21,9 @@ const routes = [
   "list?type=2",
   "list?code=missing",
   "saved",
+  "compare",
+  "recent",
+  "map?type=0",
   "contact",
   "about",
   "renovation",
@@ -36,6 +39,10 @@ async function check(engine) {
   page.setDefaultTimeout(6000);
   let count = 0;
   try {
+    await page.route(
+      /^https?:\/\/(maps\.google\.com|yandex\.com|tile\.openstreetmap\.org)\//,
+      (r) => r.fulfill({ contentType: "text/html", body: "<p>offline</p>" }),
+    );
     await page.goto(url);
     for (const width of [320, 390, 768, 1024, 1440]) {
       await page.goto("about:blank");
@@ -70,8 +77,6 @@ async function check(engine) {
     await page.keyboard.press("Escape");
     await page.locator("dialog[open]").waitFor({ state: "hidden" });
     await page.goto(url + "#home");
-    await page.getByRole("button", { name: "Նկար 2", exact: true }).click();
-    await page.locator(".slideInfo[href='#item/address']").waitFor();
     await page
       .getByRole("button", { name: "Տարածաշրջան · Բոլոր շրջանները" })
       .click();
@@ -85,20 +90,27 @@ async function check(engine) {
       fail.push(engine.name() + " input outline");
     await page.keyboard.press("Escape");
     await page.getByRole("button", { name: "Հաջորդ · Նորակառույցներ" }).click();
+    await page.locator(".slideInfo[href='#item/firdus']").waitFor();
     await page.getByRole("button", { name: "Նախորդ · Նորակառույցներ" }).click();
-    await page.route(/^https?:\/\/(maps\.google\.com|yandex\.com)\//, (route) =>
-      route.fulfill({ contentType: "text/html", body: "<p>Map stub</p>" }),
-    );
     await page.goto(url + "#contact");
     for (const [name, host] of [
       ["Google Maps", "maps.google.com"],
       ["Yandex Maps", "yandex.com"],
     ]) {
-      await page.getByRole("button", { name, exact: true }).click();
       await page.locator('iframe[src^="https://' + host + '/"]').waitFor();
     }
-    await page.getByRole("button", { name: "Փակել քարտեզը" }).click();
-    await page.locator("iframe").waitFor({ state: "detached" });
+    await page.goto(url + "#list?type=0");
+    await page.locator("article .compareBtn").first().click();
+    await page.locator("article .compareBtn").nth(1).click();
+    await page.locator(".compareTray").click();
+    await page.locator(".compareScroll thead th:nth-child(3)").waitFor();
+    await page.goto(url + "#recent");
+    await page.locator("article").first().waitFor();
+    await page.goto(url + "#map?type=0");
+    await page.locator(".numberPin").first().waitFor();
+    await page.locator(".mapIndex button").first().click();
+    await page.locator(".geoActions button").first().click();
+    await page.locator(".mapIndex a").first().waitFor();
   } finally {
     summary.push(engine.name() + ": " + count + " page and viewport checks");
     await browser.close();

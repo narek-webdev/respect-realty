@@ -17,10 +17,12 @@ const assets = Object.fromEntries(
     ];
   }),
 );
-const css = (read("dist/style.css") + "\n" + read("polish.css")).replace(
-  /url\((img\/[^)]+)\)/g,
-  (_, file) => "url(" + assets[file] + ")",
-);
+const css = (
+  read("node_modules/leaflet/dist/leaflet.css") +
+  read("dist/style.css") +
+  "\n" +
+  read("polish.css")
+).replace(/url\((img\/[^)]+)\)/g, (_, file) => "url(" + assets[file] + ")");
 const source = read("src.jsx")
   .replace(/const asset = .*?;/, 'const asset = name => files["img/"+name];')
   .replace('thumb:"img/"+p.img', 'thumb:files["img/"+p.img]')

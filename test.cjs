@@ -32,6 +32,9 @@ const cases = {
   "#list?type=2": "#item/636",
   "#calc": "Հիփոթեքային հաշվիչ",
   "#calc/2791": "225000",
+  "#compare": "Գույքերի համեմատություն",
+  "#recent": "Վերջերս դիտված գույքեր",
+  "#map?type=0": "Որոնել այս հատվածում",
   "#home": "Նորակառույցներ",
   "#developers": "#developer/arm-construct",
   "#developer/arm-construct": "#item/opus",
@@ -81,7 +84,7 @@ for (const [f, expected] of [
     results(data, sample, f).map((p) => p.id),
     expected,
   );
-console.log("28 rendered routes and 8 search cases passed");
+console.log("31 rendered routes and 8 search cases passed");
 
 const market = {};
 new Function(
@@ -126,7 +129,7 @@ for (const path of [
       view.includes("yandex.com/maps/") &&
       view.includes("Yandex Maps") &&
       view.includes("Google Maps") &&
-      !view.includes("<iframe"),
+      (view.match(/<iframe/g) || []).length === 2,
   );
 }
 for (const path of ["calc", "calc/2791", "calc/c1-02"]) {

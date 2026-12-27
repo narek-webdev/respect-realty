@@ -25,7 +25,14 @@ const hash = (file) =>
     .update(fs.readFileSync(file))
     .digest("hex")
     .slice(0, 12);
-fs.copyFileSync("polish.css", "dist/polish.css");
+const mapCSS = fs
+  .readFileSync("node_modules/leaflet/dist/leaflet.css", "utf8")
+  .replace(/url\(images\/[^)]+\)/g, "none");
+fs.writeFileSync(
+  "dist/polish.css",
+  mapCSS + "\n" + fs.readFileSync("polish.css", "utf8"),
+);
+fs.copyFileSync("node_modules/leaflet/LICENSE", "dist/leaflet-license.txt");
 const html = fs
   .readFileSync("dist/index.html", "utf8")
   .replace(/\s*<link rel="stylesheet" href="polish\.css[^"]*"\s*\/>/g, "")
@@ -33,11 +40,14 @@ const html = fs
   .replace(/\s*<link rel="preload" as="image"[^>]*>/g, "")
   .replace(/\s*<link rel="icon"[^>]*>/g, "")
   .replace(/\s*<meta name="description"[^>]*>/g, "")
-  .replace("<title>", `<meta name="description" content="Գտեք նորակառույց, վաճառվող կամ վարձով տրվող բնակարաններ։ Ծանոթացեք կառուցապատողներին և վերանորոգման ծառայություններին։" />
+  .replace(
+    "<title>",
+    `<meta name="description" content="Գտեք նորակառույց, վաճառվող կամ վարձով տրվող բնակարաններ։ Ծանոթացեք կառուցապատողներին և վերանորոգման ծառայություններին։" />
     <link rel="icon" href="img/logo.png" />
     <link rel="modulepreload" href="${entry.slice(5)}" />
     <link rel="preload" as="image" imagesrcset="img/hero-small.webp 768w, img/hero.webp 1600w" imagesizes="100vw" fetchpriority="high" />
-    <title>`)
+    <title>`,
+  )
   .replace(
     /href="style\.css[^"]*"/,
     'href="style.css?v=' + hash("dist/style.css") + '"',

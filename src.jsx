@@ -1,4 +1,5 @@
-import { Picker, Advanced, Rail, Hero } from "./refine.jsx";
+import { Chat, Dock, Explorer, Reviews, useShelf } from "./explore.jsx";
+import { Picker, Advanced, Rail, ProjectSlider } from "./refine.jsx";
 import { moreProjects, labels, values, rangeError } from "./catalog.js";
 const asset = (name) => "img/" + name;
 import { searches } from "./analytics.js";
@@ -16,6 +17,9 @@ import React, { useState as state, useEffect as effect, useRef } from "react";
 import { createRoot } from "react-dom/client";
 import {
   Heart,
+  GitCompareArrows,
+  History,
+  Map as MapIcon,
   Menu,
   Phone,
   Search,
@@ -176,9 +180,128 @@ function Like({ p }) {
     </button>
   );
 }
-function Shell({ children }) {
+function CompareButton({ p }) {
+  const { tr } = useLocale(),
+    { compare, setCompare } = useApp(),
+    added = compare.includes(p.id),
+    limit = !added && compare.length >= 4;
+  return (
+    <button
+      className="compareBtn"
+      aria-label={
+        tr(added ? "Հանել համեմատությունից" : "Համեմատել") + " · " + tr(p.title)
+      }
+      aria-pressed={added}
+      onClick={() => {
+        if (limit) {
+          location.hash = "#compare";
+          return;
+        }
+        setCompare(
+          added ? compare.filter((x) => x !== p.id) : [...compare, p.id],
+        );
+      }}
+    >
+      <GitCompareArrows />
+      {tr(added ? "Ընտրված է" : limit ? "Մինչև 4 գույք" : "Համեմատել")}
+    </button>
+  );
+}
+function Collection({ historyPage = false }) {
+  const { tr, money } = useLocale(),
+    { compare, setCompare, recent, setRecent } = useApp();
+  const items = (historyPage ? recent : compare)
+    .map((id) => catalog.find((p) => p.id === id))
+    .filter(Boolean);
+  const rows = [
+    ["Գործարք", (p) => tr(heads[p.type])],
+    ["Հասցե", (p) => tr(p.address)],
+    [
+      "Կառուցապատող",
+      (p) => developers.find((d) => d.id === p.developer)?.title,
+    ],
+    ["Գին", (p) => (p.price ? money(p.price, p.type) : null)],
+    ["Մակերես, մ²", (p) => p.area],
+    ["Սենյակներ", (p) => p.rooms],
+    ["Հարկ", (p) => p.floor],
+    ["Շինության տիպ", (p) => tr(p.building)],
+    ["Ավարտի տարեթիվ", (p) => p.year],
+    ["Կարգավիճակ", (p) => (p.status ? tr(statuses[p.status]) : null)],
+  ];
+  return (
+    <div className="wrap page collection">
+      <h1>
+        {tr(historyPage ? "Վերջերս դիտված գույքեր" : "Գույքերի համեմատություն")}
+      </h1>
+      <div className="shelfLinks">
+        <a href={href()}>{tr("Նորակառույցներ")}</a>
+        <a href={href(1)}>{tr("Վաճառք")}</a>
+        <a href={href(2)}>{tr("Վարձակալություն")}</a>
+        {items.length > 0 && (
+          <button
+            onClick={() => (historyPage ? setRecent([]) : setCompare([]))}
+          >
+            {tr("Մաքրել")}
+          </button>
+        )}
+      </div>
+      {historyPage ? (
+        items.length ? (
+          <Grid items={items} />
+        ) : (
+          <p>{tr("Դեռ դիտված գույք չկա։")}</p>
+        )
+      ) : (
+        <>
+          <p>
+            {tr("Ընտրեք 2–4 գույք։ Գծիկը նշանակում է, որ տվյալը նշված չէ։")}
+          </p>
+          {items.length > 0 && (
+            <div className="compareScroll" tabIndex={0}>
+              <table>
+                <thead>
+                  <tr>
+                    <th>{tr("Գույք")}</th>
+                    {items.map((p) => (
+                      <th key={p.id}>
+                        <a href={linkTo(p)}>
+                          <img alt="" src={asset(p.cardImage || p.img)} />
+                          {tr(p.title)}
+                        </a>
+                        <button
+                          aria-label={tr("Հանել") + " · " + tr(p.title)}
+                          onClick={() =>
+                            setCompare(compare.filter((id) => id !== p.id))
+                          }
+                        >
+                          <X />
+                          {tr("Հանել")}
+                        </button>
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {rows.map(([label, get]) => (
+                    <tr key={label}>
+                      <th scope="row">{tr(label)}</th>
+                      {items.map((p) => (
+                        <td key={p.id}>{get(p) ?? "—"}</td>
+                      ))}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </>
+      )}
+    </div>
+  );
+}
+function Shell({ children, current, route }) {
   const { tr } = useLocale();
-  const { saved, open } = useApp();
+  const { saved, open, compare } = useApp();
   return (
     <>
       <button
@@ -224,6 +347,12 @@ function Shell({ children }) {
           </div>
         </div>
       </header>
+      {compare.length > 0 && route !== "compare" && (
+        <a className="compareTray" href="#compare">
+          <GitCompareArrows />
+          {tr("Համեմատել")} · {compare.length}/4
+        </a>
+      )}
       <main>
         <div id="content" tabIndex={-1}>
           {children}
@@ -250,10 +379,13 @@ function Shell({ children }) {
             ))}
             <a href="#calc">{tr("Հիփոթեքային հաշվիչ")}</a>
             <a href="#saved">{tr("Նախընտրածներ")}</a>
+            <a href="#compare">{tr("Գույքերի համեմատություն")}</a>
+            <a href="#recent">{tr("Վերջերս դիտված գույքեր")}</a>
             <button onClick={() => open("request")}>{tr("Նոր հայտ")}</button>
           </div>
           <div>
             <b>{tr("Կապ")}</b>
+            <Chat p={current} />
             <a href="tel:+37491884000">
               <Phone />
               +374 91 884000
@@ -269,6 +401,7 @@ function Shell({ children }) {
           {tr("© Respect Realty · Փորձնական տարբերակ")}
         </div>
       </footer>
+      {route !== "submit-property" && <Dock p={current} open={open} />}
     </>
   );
 }
@@ -302,7 +435,7 @@ function Modal({ close, title, children, big, viewer, filters }) {
     </dialog>
   );
 }
-function SearchBar({ initial = {}, compact = false }) {
+function SearchBar({ initial = {}, compact = false, mapMode = false }) {
   const { tr, symbol, display, base } = useLocale();
   const [f, set] = state(initial),
     [more, show] = state(false),
@@ -351,7 +484,10 @@ function SearchBar({ initial = {}, compact = false }) {
     const next = cleanFilters(raw, catalog);
     set(next);
     show(false);
-    location.hash = href(next.type ?? type, next);
+    location.hash = href(next.type ?? type, next).replace(
+      "#list",
+      mapMode ? "#map" : "#list",
+    );
   }
   return (
     <form
@@ -493,6 +629,7 @@ function Card({ p }) {
         </div>
       </a>
       <Like p={p} />
+      <CompareButton p={p} />
     </article>
   );
 }
@@ -508,46 +645,69 @@ function Grid({ items }) {
 function showLocation() {
   const panel = document.getElementById("location");
   panel?.scrollIntoView({ block: "center" });
-  panel?.querySelector("button")?.focus({ preventScroll: true });
+  panel?.querySelector("a")?.focus({ preventScroll: true });
 }
 function Home() {
   const { tr } = useLocale();
   return (
     <>
-      <Hero
-        mobile={asset("hero-small.webp")}
-        slides={[
-          {
-            src: asset("hero.webp"),
-            title: tr("Նորակառույցներ"),
-            subtitle:
-              data.filter((p) => !p.type).length +
-              " " +
-              tr("նախագիծ մեր ցանկում"),
-            href: href(),
-          },
-          ...["address", "millennium"].map((id) => {
-            const p = projectById(id);
-            return {
+      <div className="hero searchHero">
+        <img
+          alt=""
+          src={asset("hero.webp")}
+          srcSet={
+            asset("hero-small.webp") + " 768w, " + asset("hero.webp") + " 1600w"
+          }
+          sizes="100vw"
+          fetchPriority="high"
+        />
+        <div className="wrap">
+          <h1>{tr("Ձեր ապագայի ճիշտ հասցեն")}</h1>
+          <SearchBar />
+        </div>
+      </div>
+      <section className="newHomes">
+        <div className="newHead">
+          <h2>{tr("Նորակառույցներ")}</h2>
+          <a href="#map?type=0">
+            <MapIcon />
+            {tr("Քարտեզ")}
+          </a>
+          <a href={href()}>
+            {tr("Տեսնել բոլորը")}
+            <ChevronRight />
+          </a>
+        </div>
+        <ProjectSlider
+          slides={data
+            .filter((p) => !p.type)
+            .map((p) => ({
+              p,
               src: asset(p.img),
               title: tr(p.title),
               subtitle: tr(p.address),
               href: linkTo(p),
-            };
-          }),
-        ]}
-      >
-        <h1>{tr("Ձեր ապագայի ճիշտ հասցեն")}</h1>
-        <SearchBar />
-      </Hero>
+            }))}
+          actions={(p) => (
+            <>
+              <CompareButton p={p} />
+              <Like p={p} />
+            </>
+          )}
+        />
+      </section>
       <div className="wrap group">
-        <Rail title={tr("Նորակառույցներ")} all={href()}>
-          {data
-            .filter((p) => !p.type)
-            .map((p) => (
-              <Card key={p.id} p={p} />
-            ))}
-        </Rail>
+        <div className="shelfLinks">
+          <a href="#compare">
+            <GitCompareArrows />
+            {tr("Գույքերի համեմատություն")}
+          </a>
+          <a href="#recent">
+            <History />
+            {tr("Վերջերս դիտված գույքեր")}
+          </a>
+        </div>
+        <RecentHome />
         <div className="shortcuts">
           <a href="#developers">
             <Building2 />
@@ -588,6 +748,22 @@ function Home() {
     </>
   );
 }
+function RecentHome() {
+  const { tr } = useLocale(),
+    { recent } = useApp();
+  if (!recent.length) return null;
+  return (
+    <>
+      <div className="row">
+        <h2>{tr("Վերջերս դիտված գույքեր")}</h2>
+        <a href="#recent">{tr("Տեսնել բոլորը")}</a>
+      </div>
+      <Grid
+        items={recent.slice(0, 4).map((id) => catalog.find((p) => p.id === id))}
+      />
+    </>
+  );
+}
 function Alternatives({ f }) {
   const { tr } = useLocale();
   const keys = {
@@ -625,7 +801,9 @@ function Alternatives({ f }) {
     </div>
   );
 }
-function List({ f, favorites }) {
+function List({ f, favorites, mapMode }) {
+  const dest = (type, params) =>
+    mapMode ? href(type, params).replace("#list", "#map") : href(type, params);
   const { tr, money } = useLocale();
   const { saved } = useApp(),
     type = +f.type || 0,
@@ -645,7 +823,22 @@ function List({ f, favorites }) {
       </h1>
       {!favorites && (
         <>
-          <SearchBar initial={f} compact />
+          <SearchBar initial={f} compact mapMode={mapMode} />
+          <div className="shelfLinks">
+            <a
+              className="mapToggle"
+              href={
+                mapMode ? href(type, f) : href(type, f).replace("#list", "#map")
+              }
+            >
+              {mapMode ? <LayoutGrid /> : <MapIcon />}
+              {tr(mapMode ? "Ցանկ" : "Որոնում քարտեզի վրա")}
+            </a>
+            <a href="#recent">
+              <History />
+              {tr("Վերջերս դիտված գույքեր")}
+            </a>
+          </div>
           {!type && !code && (
             <div className="switchRow">
               <div className="seg">
@@ -655,7 +848,7 @@ function List({ f, favorites }) {
                     aria-current={
                       (f.view || "projects") === v ? "page" : undefined
                     }
-                    href={href(0, { ...f, view: v })}
+                    href={dest(0, { ...f, view: v })}
                   >
                     {i ? tr("Բնակարաններ") : tr("Նախագծեր")}
                   </a>
@@ -667,7 +860,7 @@ function List({ f, favorites }) {
                     type="checkbox"
                     checked={f.sold === "1"}
                     onChange={(e) =>
-                      (location.hash = href(0, {
+                      (location.hash = dest(0, {
                         ...f,
                         sold: e.target.checked ? "1" : "0",
                       }))
@@ -695,7 +888,7 @@ function List({ f, favorites }) {
                   <a
                     key={k + v}
                     aria-label={tr("Հանել") + " · " + tr(caption) + " " + text}
-                    href={href(type, {
+                    href={dest(type, {
                       ...f,
                       [k]: values(f[k])
                         .filter((x) => x !== v)
@@ -711,7 +904,7 @@ function List({ f, favorites }) {
             {Object.keys(labels).some((k) => f[k]) && (
               <a
                 className="clearFilters"
-                href={href(type, f.view ? { view: f.view } : {})}
+                href={dest(type, f.view ? { view: f.view } : {})}
               >
                 {tr("Մաքրել")}
               </a>
@@ -732,7 +925,15 @@ function List({ f, favorites }) {
               ? " " + tr("· Ըստ բնակարանների տվյալների")
               : ""}
           </p>
-          <Grid items={items} />
+          {mapMode ? (
+            <Explorer
+              items={items}
+              linkTo={linkTo}
+              actions={(p) => <CompareButton p={p} />}
+            />
+          ) : (
+            <Grid items={items} />
+          )}
         </>
       ) : (
         <div className="empty">
@@ -834,6 +1035,7 @@ function Detail({ p }) {
             <b>
               {tr(heads[p.type])} {p.price ? " · ID " + p.id : ""}
             </b>
+            <CompareButton p={p} />
             <Like p={p} />
           </div>
           <h1>{tr(p.title)}</h1>
@@ -1235,6 +1437,7 @@ function UnitCard({ p }) {
         </div>
       </a>
       <Like p={p} />
+      <CompareButton p={p} />
     </article>
   );
 }
@@ -1398,6 +1601,7 @@ function Apartment({ p }) {
               {tr(project.title)}
               <ChevronRight />
             </a>
+            <CompareButton p={p} />
             <Like p={p} />
           </div>
           <h1>
@@ -1578,6 +1782,9 @@ function Service({ route }) {
             <h1>{tr(pages[route])}</h1>
             {contact ? (
               <>
+                <div className="chatRow">
+                  <Chat />
+                </div>
                 <a href="tel:+37491884000">
                   <Phone />
                   +374 91 884000
@@ -1654,6 +1861,7 @@ function Service({ route }) {
           </div>
         </div>
       )}
+      {route === "about" && <Reviews />}
       {contact && (
         <MapPanel
           p={{ place: "Երևան", verifiedAddress: "Կարապետ Ուլնեցի 58/10Բ" }}
@@ -1758,6 +1966,8 @@ const demoCatalog = catalog.map((p) => ({
 function App() {
   const prefs = usePreferences();
   const { tr } = prefs;
+  const [compare, setCompare] = useShelf("rr.compare", 4, catalog),
+    [recent, setRecent] = useShelf("rr.recent", 12, catalog);
   const [hash, setHash] = state(location.hash),
     [saved, save] = state(read),
     [modal, m] = state(null);
@@ -1765,6 +1975,16 @@ function App() {
     [route, id] = path.split("/"),
     p = catalog.find((x) => x.id === id),
     f = cleanFilters(Object.fromEntries(new URLSearchParams(q)), catalog);
+  const current =
+    p && ((route === "item" && !p.code) || (route === "apartment" && p.code))
+      ? p
+      : null;
+  effect(() => {
+    if (current)
+      setRecent((old) =>
+        [current.id, ...old.filter((id) => id !== current.id)].slice(0, 12),
+      );
+  }, [current]);
   effect(() => {
     if (route === "admin") return;
     const title = document.querySelector("main h1")?.textContent;
@@ -1833,8 +2053,10 @@ function App() {
     );
   return (
     <Locale.Provider value={prefs}>
-      <context.Provider value={{ saved, toggle, open }}>
-        <Shell>
+      <context.Provider
+        value={{ saved, toggle, open, compare, setCompare, recent, setRecent }}
+      >
+        <Shell current={current} route={route}>
           <div key={hash}>
             {path.split("/").length > 2 ||
             (!["item", "developer", "apartment", "plan", "calc"].includes(
@@ -1859,8 +2081,14 @@ function App() {
               <Calc
                 p={id === "opus" ? apartments.find((u) => u.id === "c1-02") : p}
               />
-            ) : route === "list" || route === "saved" ? (
-              <List f={f} favorites={route === "saved"} />
+            ) : route === "compare" || route === "recent" ? (
+              <Collection historyPage={route === "recent"} />
+            ) : route === "map" || route === "list" || route === "saved" ? (
+              <List
+                f={f}
+                mapMode={route === "map"}
+                favorites={route === "saved"}
+              />
             ) : !route || route === "home" ? (
               <Home />
             ) : (
@@ -1886,6 +2114,9 @@ function App() {
                   href(1),
                   href(2),
                   "#developers",
+                  "#map?type=0",
+                  "#compare",
+                  "#recent",
                   "#saved",
                   "#calc",
                   ...Object.keys(pages).map((k) => "#" + k),
@@ -1896,6 +2127,9 @@ function App() {
                         tr("Գլխավոր"),
                         ...heads.map(tr),
                         tr("Կառուցապատողներ"),
+                        tr("Որոնում քարտեզի վրա"),
+                        tr("Գույքերի համեմատություն"),
+                        tr("Վերջերս դիտված գույքեր"),
                         tr("Նախընտրածներ"),
                         tr("Հիփոթեքային հաշվիչ"),
                         ...Object.values(pages).map(tr),
