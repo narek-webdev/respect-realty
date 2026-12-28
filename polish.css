@@ -941,14 +941,6 @@ button.address {
   outline: 2px solid white;
   outline-offset: -4px;
 }
-.stripTools {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  margin-top: 12px;
-}
-.stripTools button,
 .renoSlider button {
   border-radius: 50%;
   display: grid;
@@ -957,11 +949,6 @@ button.address {
   min-height: 40px;
   border: 1px solid var(--e);
 }
-.stripTools button:hover {
-  background: var(--w);
-  color: white;
-}
-.stripTools button:nth-child(2) svg,
 .renoSlider div button:last-child svg {
   width: 14px;
   fill: currentColor;

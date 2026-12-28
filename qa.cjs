@@ -252,7 +252,10 @@ async function check(engine) {
     )
       fail.push(engine.name() + " input outline");
     await page.keyboard.press("Escape");
-    await page.getByRole("button", { name: "Հաջորդ · Նորակառույցներ" }).click();
+    if (await page.locator(".projectCarousel button:not(.projectStrip *)").count())
+      throw Error("Unexpected project carousel controls");
+    const firstProject = page.locator(".projectStrip article a").first();
+    await firstProject.press("ArrowRight");
     await page.waitForFunction(
       () => document.querySelector(".projectStrip").scrollLeft > 20,
     );
@@ -263,7 +266,7 @@ async function check(engine) {
         .evaluate((el) => el.clientWidth > 300)
     )
       throw Error("Oversized project card");
-    await page.getByRole("button", { name: "Նախորդ · Նորակառույցներ" }).click();
+    await firstProject.press("ArrowLeft");
     for (const dest of ["#list?type=1", "#renovation", "#list?type=2"]) {
       await page.locator('.serviceGrid a[href="' + dest + '"]').click();
       await page.locator('[data-page="' + dest.slice(1) + '"] h1').waitFor();

@@ -347,8 +347,7 @@ function Playback({ running, run }) {
   );
 }
 export function ProjectSlider({ slides, actions }) {
-  const { tr } = useLocale(),
-    [running, run] = usePlayback();
+  const [running] = usePlayback();
   const ref = useRef(null),
     hold = useRef(0),
     touch = useRef(false);
@@ -433,21 +432,6 @@ export function ProjectSlider({ slides, actions }) {
             </article>
           )),
         )}
-      </div>
-      <div className="stripTools">
-        <button
-          aria-label={tr("Նախորդ") + " · " + tr("Նորակառույցներ")}
-          onClick={() => move(-1)}
-        >
-          <ChevronLeft />
-        </button>
-        <Playback running={running} run={run} />
-        <button
-          aria-label={tr("Հաջորդ") + " · " + tr("Նորակառույցներ")}
-          onClick={() => move(1)}
-        >
-          <ChevronRight />
-        </button>
       </div>
     </div>
   );
