@@ -221,7 +221,6 @@ async function check(engine) {
         await checkPage(lang + " " + width + " breakpoint");
         for (const selector of [
           ".tools>button:last-child",
-          ".tools .primary",
           ".searchbox .extra",
         ]) {
           await page.locator(selector).click();
@@ -230,6 +229,18 @@ async function check(engine) {
           await page.keyboard.press("Escape");
           await page.locator("dialog[open]").waitFor({ state: "hidden" });
         }
+        // New request is a standalone route, unlike the menu and filters.
+        await page.locator(".tools .primary").click();
+        await page.waitForURL(url + "#request");
+        await page
+          .locator('.requestLayout form select[name="intent"]')
+          .waitFor();
+        if (await page.locator("dialog[open]").count())
+          throw Error("Unexpected dialog on #request");
+        await checkPage(lang + " " + width + " #request");
+        await page.locator(".requestPage .back").click();
+        await page.waitForURL(url + "#home");
+        await page.locator(".searchbox .extra").waitFor();
       }
     }
     fail.push(
