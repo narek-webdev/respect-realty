@@ -2202,6 +2202,11 @@ header .bar {
   transition:
     box-shadow 0.2s,
     border-color 0.2s;
+}
+/* Inline-size containment breaks shared row sizing on subgrid cards.
+   In mixed grids only the listing details need container-relative sizing. */
+.grid:not(:has(> .projectCard)) > .listingCard,
+.grid:has(> .projectCard) .listingBody {
   container-type: inline-size;
 }
 .grid:has(> .listingCard) > .projectCard:is(:hover, :focus-within),
@@ -2323,7 +2328,6 @@ header .bar {
   margin: 3px 0 0 22px;
 }
 @container (max-width:255px) {
-  .grid:has(> .listingCard) > .projectCard .copy,
   .listingBody {
     padding: 9px;
   }
