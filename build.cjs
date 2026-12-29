@@ -1,9 +1,14 @@
+const remoteMap = process.env.RR_PREVIEW_CDN === "1";
+const fallback = remoteMap
+  ? { alias: { leaflet: "./leaflet-preview.js" } }
+  : {};
 const { buildSync } = require("esbuild");
 const fs = require("node:fs");
 // Keep the existing classic-script entry. The admin chunk is only requested on #admin.
 const options = {
   entryPoints: ["src.jsx"],
   bundle: true,
+  ...fallback,
   minify: true,
   metafile: true,
 };
@@ -25,14 +30,17 @@ const hash = (file) =>
     .update(fs.readFileSync(file))
     .digest("hex")
     .slice(0, 12);
-const mapCSS = fs
-  .readFileSync("node_modules/leaflet/dist/leaflet.css", "utf8")
-  .replace(/url\(images\/[^)]+\)/g, "none");
+const mapCSS = remoteMap
+  ? ""
+  : fs
+      .readFileSync("node_modules/leaflet/dist/leaflet.css", "utf8")
+      .replace(/url\(images\/[^)]+\)/g, "none");
 fs.writeFileSync(
   "dist/polish.css",
   mapCSS + "\n" + fs.readFileSync("polish.css", "utf8"),
 );
-fs.copyFileSync("node_modules/leaflet/LICENSE", "dist/leaflet-license.txt");
+if (!remoteMap)
+  fs.copyFileSync("node_modules/leaflet/LICENSE", "dist/leaflet-license.txt");
 const html = fs
   .readFileSync("dist/index.html", "utf8")
   .replace(/\s*<link rel="stylesheet" href="polish\.css[^"]*"\s*\/>/g, "")

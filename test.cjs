@@ -28,7 +28,9 @@ const html = (hash) => {
     .split("</main>")[0];
 };
 const cases = {
-  "#list?type=1": "#item/2791",
+  "#request": "Փնտրում եմ",
+  "#request?property=s101": "97000",
+  "#list?type=1": "#item/s101",
   "#list?type=2": "#item/636",
   "#calc": "Հիփոթեքային հաշվիչ",
   "#calc/2791": "225000",
@@ -48,7 +50,7 @@ const cases = {
   "#calc/opus": "40000000",
   "#list?type=0&view=units": "#apartment/c1-02",
   "#list?type=0&code=C1-02": "#apartment/c1-02",
-  "#list?type=1&code=2791": "#item/2791",
+  "#list?type=1&code=S101": "#item/s101",
   "#item/636": "900 $",
   "#item/2791": "75 մ²",
   "#contact": "tel:+37443184000",
@@ -77,14 +79,14 @@ for (const [f, expected] of [
   [{ max: 39999999 }, []],
   [{ max: 40000000, rooms: 2, area: 47.65 }, ["opus"]],
   [{ area: 48 }, []],
-  [{ type: 2 }, ["636"]],
-  [{ type: 1 }, ["2791"]],
+  [{ type: 2, code: "636" }, ["636"]],
+  [{ type: 1, floor: "3", floors: "14" }, ["s101"]],
 ])
   assert.deepEqual(
     results(data, sample, f).map((p) => p.id),
     expected,
   );
-console.log("30 rendered routes and 8 search cases passed");
+console.log("32 rendered routes and 8 search cases passed");
 
 const market = {};
 new Function(
@@ -187,7 +189,7 @@ for (const language of ["hy", "en", "ru"]) {
     preferences.respectCurrency = currency;
     for (const path of [
       ...Object.keys(cases),
-      ...data.filter((p) => !p.type).map((p) => "#item/" + p.id),
+      ...data.map((p) => "#item/" + p.id),
       ...market.exports.developers.map((d) => "#developer/" + d.id),
       "#item/firdus",
       "#item/gyur",
@@ -226,7 +228,7 @@ const { demoQueries, demoCatalog } = mod.exports;
 const { report, calendarDay, formatDay } = require("./analytics.js");
 const end = calendarDay(Date.parse("2026-12-27T20:01:00Z")) - 1;
 assert.equal(formatDay(end, true), "27.12.2026");
-assert.equal(demoCatalog.length, 16);
+assert.equal(demoCatalog.length, 82);
 assert.ok(demoQueries.some((q) => q.matches === 0));
 assert.ok(demoQueries.some((q) => q.matches > 0));
 for (const q of demoQueries) {
@@ -287,24 +289,32 @@ assert.equal(choices.condition.length, 10);
 assert.equal(choices.building.length, 7);
 assert.equal(choices.place.length, 53);
 assert.equal(choices.project.length, 32);
-for (const f of [
-  {
-    kind: "Բնակարան",
-    place: "Երևան",
-    rooms: "2|3",
-    building: "Մոնոլիտ",
-    fresh: "Այո",
-    baths: "1",
-  },
-  {
+assert.equal(list({ type: 1 }).length, 38);
+assert.equal(list({ type: 2 }).length, 30);
+assert.equal(list({ type: 1, sort: "price" })[0], "s126");
+assert.equal(list({ type: 2, sort: "areaDesc" })[0], "r119");
+assert.deepEqual(
+  list({
+    type: 1,
     place: "Արաբկիր|Ավան",
-    min: "225000",
-    max: "225000",
-    area: "75",
-    areaMax: "75",
-  },
-])
-  assert.deepEqual(list({ type: 1, ...f }), ["2791"]);
+    kind: "Բնակարան",
+    building: "Մոնոլիտ",
+    fresh: "Ոչ",
+    rooms: "2|3",
+    min: "97000",
+    max: "97000",
+    area: "59",
+    areaMax: "59",
+    baths: "1",
+  }),
+  ["s101"],
+);
+assert.deepEqual(list({ type: 0, developer: "ARM Construct", year: "2031" }), [
+  "opus",
+  "address",
+]);
+assert.ok(!html("#list?type=1").includes("#item/2791"));
+assert.equal(new Set(data.map((x) => x.id)).size, data.length);
 assert.deepEqual(
   list({
     type: 2,
@@ -334,15 +344,15 @@ assert.deepEqual(list({ type: 1, code: "636", rooms: "5+", min: "9999999" }), [
   "636",
 ]);
 for (const f of [
-  { min: "225001" },
-  { areaMax: "74.99" },
-  { baths: "2|11" },
+  { min: "355001" },
+  { areaMax: "29.99" },
+  { baths: "11" },
   { rooms: "5+" },
-  { fresh: "Ոչ" },
+  { fresh: "Այո" },
   { balcony: "Ոչ" },
   { condition: "Դիզայներական" },
   { kind: "Թաունհաուս" },
-  { building: "Քարե" },
+  { building: "Փայտե" },
 ])
   assert.deepEqual(list({ type: 1, ...f }), []);
 assert.equal(choose("Երևան", "place", "Ավան"), "Ավան");
@@ -377,4 +387,40 @@ assert.ok(
   html("#renovation").includes(
     "https://www.instagram.com/respect_construction",
   ),
+);
+
+const { clusterPins } = require("./clusters.js");
+assert.deepEqual(
+  clusterPins([
+    { x: 0, y: 0 },
+    { x: 1, y: 2 },
+    { x: 43, y: 1 },
+    { x: 43, y: 1 },
+  ]),
+  [
+    [0, 1],
+    [2, 3],
+  ],
+);
+assert.deepEqual(clusterPins([]), []);
+assert.equal(list({ type: 1, building: "Քարե" }).length, 6);
+assert.equal(list({ type: 1, min: "225001" }).length, 6);
+const snapshot = require("./listings.json");
+assert.equal(new Set(snapshot.map((row) => row.source)).size, 68);
+assert.equal(snapshot.flatMap((row) => row.pics).length, 179);
+for (const row of snapshot) {
+  assert.ok(row.source.startsWith("https://respectrealty.am/properties/"));
+  assert.equal(row.img, row.pics[0]);
+  for (const file of row.pics)
+    assert.equal(
+      fs.readFileSync("dist/img/" + file).toString("ascii", 8, 12),
+      "WEBP",
+    );
+}
+assert.ok(html("#list?view=units&sold=1").includes("DEMO-03"));
+assert.ok(!html("#list?view=units").includes("DEMO-03"));
+assert.ok(html("#request?property=636").includes('value="900"'));
+assert.ok(html("#request?service=renovation").includes("Վերանորոգման հայտ"));
+console.log(
+  "68 source records, 179 photos, request context, demo statuses and marker grouping passed",
 );

@@ -1,24 +1,52 @@
 {
+  "Արխիվային հայտարարություն": ["Archived listing", "Архивное объявление"],
   "Մեր ծառայությունները": ["Our services", "Наши услуги"],
   "Անշարժ գույքի գնում": ["Buying property", "Покупка недвижимости"],
-  "Համեմատեք բնակարանները, տներն ու կոմերցիոն տարածքները։ Մեր մասնագետը կօգնի ընտրել գույքը և կուղեկցի մինչև գործարքի ավարտը։": ["Explore apartments, houses and commercial spaces. An advisor will help you choose a property and guide you through the purchase.", "Выберите квартиру, дом или коммерческое помещение. Специалист поможет подобрать объект и будет сопровождать вас до завершения сделки."],
-  "Դիտել վաճառքի գույքերը": ["Browse properties for sale", "Смотреть объекты на продажу"],
+  "Համեմատեք բնակարանները, տներն ու կոմերցիոն տարածքները։ Մեր մասնագետը կօգնի ընտրել գույքը և կուղեկցի մինչև գործարքի ավարտը։": [
+    "Explore apartments, houses and commercial spaces. An advisor will help you choose a property and guide you through the purchase.",
+    "Выберите квартиру, дом или коммерческое помещение. Специалист поможет подобрать объект и будет сопровождать вас до завершения сделки."
+  ],
+  "Դիտել վաճառքի գույքերը": [
+    "Browse properties for sale",
+    "Смотреть объекты на продажу"
+  ],
   "Վերանորոգման ծառայություններ": ["Renovation services", "Ремонт помещений"],
-  "Կատարում ենք ինչպես կոսմետիկ, այնպես էլ ամբողջական վերանորոգում։ Նախապես համաձայնեցնում ենք նյութերը, բյուջեն և ժամկետները։": ["From a simple refresh to a full renovation, we agree on materials, budget and timing with you before work begins.", "Выполняем косметический и капитальный ремонт. До начала работ согласуем с вами материалы, бюджет и сроки."],
+  "Կատարում ենք ինչպես կոսմետիկ, այնպես էլ ամբողջական վերանորոգում։ Նախապես համաձայնեցնում ենք նյութերը, բյուջեն և ժամկետները։": [
+    "From a simple refresh to a full renovation, we agree on materials, budget and timing with you before work begins.",
+    "Выполняем косметический и капитальный ремонт. До начала работ согласуем с вами материалы, бюджет и сроки."
+  ],
   "Դիտել աշխատանքները": ["View our work", "Посмотреть работы"],
   "Անշարժ գույքի վարձակալություն": ["Renting property", "Аренда недвижимости"],
-  "Գտեք վարձով բնակարան կամ աշխատանքային տարածք՝ ըստ ձեր բյուջեի, նախընտրած շրջանի և անհրաժեշտ մակերեսի։": ["Find an apartment or workspace to rent that fits your budget, preferred neighborhood and space requirements.", "Найдите квартиру или рабочее помещение в аренду с учётом бюджета, района и нужной площади."],
+  "Գտեք վարձով բնակարան կամ աշխատանքային տարածք՝ ըստ ձեր բյուջեի, նախընտրած շրջանի և անհրաժեշտ մակերեսի։": [
+    "Find an apartment or workspace to rent that fits your budget, preferred neighborhood and space requirements.",
+    "Найдите квартиру или рабочее помещение в аренду с учётом бюджета, района и нужной площади."
+  ],
   "Դիտել վարձով գույքերը": ["Browse rentals", "Смотреть аренду"],
   "Մաքրության ծառայություններ": ["Cleaning services", "Услуги уборки"],
-  "Մաքրում ենք բնակարաններ և առևտրային տարածքներ։ Մեր թիմի հետ ճշտեք աշխատանքների ծավալը և ձեզ հարմար օրը։": ["We clean homes and commercial spaces. Contact the team to discuss what you need and arrange a convenient date.", "Убираем квартиры и коммерческие помещения. Обсудите с командой объём работ и выберите удобную дату."],
+  "Մաքրում ենք բնակարաններ և առևտրային տարածքներ։ Մեր թիմի հետ ճշտեք աշխատանքների ծավալը և ձեզ հարմար օրը։": [
+    "We clean homes and commercial spaces. Contact the team to discuss what you need and arrange a convenient date.",
+    "Убираем квартиры и коммерческие помещения. Обсудите с командой объём работ и выберите удобную дату."
+  ],
   "Կապվել Instagram-ում": ["Contact us on Instagram", "Написать в Instagram"],
-  "Զգացեք կատարյալ նորոգման ուժը": ["Experience the difference a renovation makes", "Почувствуйте силу качественного ремонта"],
-  "Բնակարանի նորոգումը սկսում ենք ձեր ցանկություններից։ Միասին ընտրում ենք նյութերը, համաձայնեցնում ծախսերն ու ժամկետները և կազմակերպում աշխատանքը մինչև վերջնական հարդարումը։": ["We start with your ideas for your apartment. Together we choose materials, agree on a budget and schedule, and coordinate the work through the final finishes.", "Начинаем ремонт квартиры с ваших пожеланий. Вместе выбираем материалы, согласуем бюджет и сроки, организуем работы до финальной отделки."],
-  "Նորոգման կարևորագույն սկզբունքները": ["Our renovation principles", "Главные принципы ремонта"],
+  "Զգացեք կատարյալ նորոգման ուժը": [
+    "Experience the difference a renovation makes",
+    "Почувствуйте силу качественного ремонта"
+  ],
+  "Բնակարանի նորոգումը սկսում ենք ձեր ցանկություններից։ Միասին ընտրում ենք նյութերը, համաձայնեցնում ծախսերն ու ժամկետները և կազմակերպում աշխատանքը մինչև վերջնական հարդարումը։": [
+    "We start with your ideas for your apartment. Together we choose materials, agree on a budget and schedule, and coordinate the work through the final finishes.",
+    "Начинаем ремонт квартиры с ваших пожеланий. Вместе выбираем материалы, согласуем бюджет и сроки, организуем работы до финальной отделки."
+  ],
+  "Նորոգման կարևորագույն սկզբունքները": [
+    "Our renovation principles",
+    "Главные принципы ремонта"
+  ],
   "Բարձր որակ": ["High quality", "Высокое качество"],
   "Հստակ ժամկետներ": ["Clear timelines", "Чёткие сроки"],
   "Թափանցիկ գործընթաց": ["A transparent process", "Прозрачный процесс"],
-  "Ընտրում ենք հուսալի նյութեր և ստուգում աշխատանքի որակը յուրաքանչյուր փուլում՝ մինչև վերջին մանրուքը։": ["We choose reliable materials and check the quality of the work at each step, down to the last detail.", "Выбираем надёжные материалы и проверяем качество работ на каждом этапе, вплоть до мелочей."],
+  "Ընտրում ենք հուսալի նյութեր և ստուգում աշխատանքի որակը յուրաքանչյուր փուլում՝ մինչև վերջին մանրուքը։": [
+    "We choose reliable materials and check the quality of the work at each step, down to the last detail.",
+    "Выбираем надёжные материалы и проверяем качество работ на каждом этапе, вплоть до мелочей."
+  ],
   "Բացել նոր ներդիրում": ["Open in new tab", "Открыть в новой вкладке"],
   "Կառուցապատողից": ["From developer", "От застройщика"],
   "Երկրորդային": ["Resale", "Вторичный рынок"],
@@ -585,24 +613,149 @@
   "Լուսինե Կարապետյան": ["Lusine Karapetyan", "Лусине Карапетян"],
   "Տիգրան Սարգսյան": ["Tigran Sargsyan", "Тигран Саргсян"],
   "Մեր հաճախորդների կարծիքները": ["What our clients say", "Отзывы клиентов"],
-  "Կարդալ ամբողջական կարծիքները": ["Read the original reviews", "Читать отзывы полностью"],
-  "Առաջին բնակարանն ընտրելիս Անին գնահատել է թիմի արագ պատասխաններն ու վստահելի առաջարկները։ Գնումն անցել է հանգիստ։": ["Ani appreciated the prompt replies and reliable recommendations when buying her first apartment. The purchase went smoothly.", "При покупке первой квартиры Ани оценила быстрые ответы и надёжные предложения. Сделка прошла спокойно."],
-  "Լուսինեն առանձնացրել է տունը մաքրող աշխատակիցների ճշտապահությունն ու հոգատար վերաբերմունքը։": ["Lusine highlighted the punctuality and care of the team that cleaned her home.", "Лусине отметила пунктуальность и внимательность сотрудников, которые убирали её дом."],
-  "Տիգրանի խոսքով՝ խորհրդատուներն իր բիզնեսի կարիքներին համապատասխան տարածք են առաջարկել վարձակալության համար։": ["Tigran said the consultants found a rental space that suited his business needs.", "По словам Тиграна, консультанты подобрали в аренду помещение с учётом потребностей его бизнеса."],
-  "Դիրքերը մոտավոր են։ Որոշ գույքերի համար նշված է փողոցը կամ շրջանը։": ["Locations are approximate. Some pins represent a street or district.", "Метки приблизительные. Для части объектов указана улица или район."],
-  "Քարտեզն ամբողջությամբ չի բեռնվել։ Օգտվեք ցանկից։": ["The map could not load completely. Use the list.", "Карта загрузилась не полностью. Воспользуйтесь списком."],
+  "Կարդալ ամբողջական կարծիքները": [
+    "Read the original reviews",
+    "Читать отзывы полностью"
+  ],
+  "Առաջին բնակարանն ընտրելիս Անին գնահատել է թիմի արագ պատասխաններն ու վստահելի առաջարկները։ Գնումն անցել է հանգիստ։": [
+    "Ani appreciated the prompt replies and reliable recommendations when buying her first apartment. The purchase went smoothly.",
+    "При покупке первой квартиры Ани оценила быстрые ответы и надёжные предложения. Сделка прошла спокойно."
+  ],
+  "Լուսինեն առանձնացրել է տունը մաքրող աշխատակիցների ճշտապահությունն ու հոգատար վերաբերմունքը։": [
+    "Lusine highlighted the punctuality and care of the team that cleaned her home.",
+    "Лусине отметила пунктуальность и внимательность сотрудников, которые убирали её дом."
+  ],
+  "Տիգրանի խոսքով՝ խորհրդատուներն իր բիզնեսի կարիքներին համապատասխան տարածք են առաջարկել վարձակալության համար։": [
+    "Tigran said the consultants found a rental space that suited his business needs.",
+    "По словам Тиграна, консультанты подобрали в аренду помещение с учётом потребностей его бизнеса."
+  ],
+  "Դիրքերը մոտավոր են։ Որոշ գույքերի համար նշված է փողոցը կամ շրջանը։": [
+    "Locations are approximate. Some pins represent a street or district.",
+    "Метки приблизительные. Для части объектов указана улица или район."
+  ],
+  "Քարտեզն ամբողջությամբ չի բեռնվել։ Օգտվեք ցանկից։": [
+    "The map could not load completely. Use the list.",
+    "Карта загрузилась не полностью. Воспользуйтесь списком."
+  ],
   "Որոնում քարտեզի վրա": ["Search on map", "Поиск на карте"],
   "Քարտեզ": ["Map", "Карта"],
   "Ցանկ": ["List", "Список"],
   "Որոնել այս հատվածում": ["Search this area", "Искать в этой области"],
   "Ընտրված է": ["Selected", "Выбрано"],
   "Վերջերս դիտված գույքեր": ["Recently viewed", "Недавно просмотренные"],
-  "Դեռ դիտված գույք չկա։": ["No recently viewed listings yet.", "Вы пока не просматривали объекты."],
+  "Դեռ դիտված գույք չկա։": [
+    "No recently viewed listings yet.",
+    "Вы пока не просматривали объекты."
+  ],
   "Գույք": ["Property", "Объект"],
   "Գին": ["Price", "Цена"],
   "Հասցե": ["Address", "Адрес"],
   "Կառուցապատող": ["Developer", "Застройщик"],
   "Ավարտի տարեթիվ": ["Completion year", "Год сдачи"],
   "Կարգավիճակ": ["Status", "Статус"],
-  "Հարկ": ["Floor", "Этаж"]
+  "Հարկ": ["Floor", "Этаж"],
+  "Դոմում": ["Domum", "Domum"],
+  "Վրացական": ["Vratsakan", "Vratsakan"],
+  "Մոնթե Մելքոնյան": ["Monte Melkonyan", "Monte Melkonyan"],
+  "Դիմում թաղամաս": ["Dimum", "Dimum"],
+  "Միկոյան": ["Mikoyan", "Mikoyan"],
+  "4 սենյականոց բնակարան": ["4-room apartment", "4-комнатная квартира"],
+  "Լույսեր թաղամաս": ["Luyser", "Luyser"],
+  "Կոմիտասի պողոտա": ["Komitas Ave.", "Komitas Ave."],
+  "Բյուրեղ": ["Byuregh", "Byuregh"],
+  "Տիգրան Մեծ": ["Tigran Mets", "Tigran Mets"],
+  "Քըրք Քըրքորյան": ["Kirk Kerkorian", "Kirk Kerkorian"],
+  "Աբելյան": ["Abelyan", "Abelyan"],
+  "Կարապետ Ուլնեցի": ["Karapet Ulnetsi", "Karapet Ulnetsi"],
+  "Գոգոլ պլազա": ["Gogol Plaza", "Gogol Plaza"],
+  "Գոգոլ": ["Gogol", "Gogol"],
+  "Աղբյուր Սերոբ": ["Aghbyur Serob", "Aghbyur Serob"],
+  "Zover Eco Residence": ["Zover Eco Residence", "Zover Eco Residence"],
+  "Երազ թաղամաս": ["Yeraz", "Yeraz"],
+  "Կարապետ Ուլնեցի 58/20 Գ": [
+    "Karapet Ulnetsi 58/20 G",
+    "Karapet Ulnetsi 58/20 G"
+  ],
+  "1 սենյականոց բնակարան": ["1-room apartment", "1-комнатная квартира"],
+  "Կոմիտաս 59": ["Komitas 59", "Komitas 59"],
+  "Մոլդովական": ["Moldovakan", "Moldovakan"],
+  "Հալաբյան": ["Halabyan", "Halabyan"],
+  "Արմեն Գուլակյան 80": ["Armen Gulakyan 80", "Armen Gulakyan 80"],
+  "Դրոյի 8/1": ["Dro 8/1", "Dro 8/1"],
+  "Վահրամ Փափազյան 17": ["Vahram Papazyan 17", "Vahram Papazyan 17"],
+  "Շահսուվարյան 8ա": ["Shahsuvaryan 8a", "Shahsuvaryan 8a"],
+  "Կիևյան 4": ["Kievyan 4", "Kievyan 4"],
+  "Պարույր Սևակ": ["Paruyr Sevak", "Paruyr Sevak"],
+  "Դավիթ Անհաղթ": ["Davit Anhaght", "Davit Anhaght"],
+  "Վահագն Դավթյան": ["Vahagn Davtyan", "Vahagn Davtyan"],
+  "Չարենց": ["Charents", "Charents"],
+  "Ավետ Ավետիսյան": ["Avet Avetisyan", "Avet Avetisyan"],
+  "Միկոյան 2/3": ["Mikoyan 2/3", "Mikoyan 2/3"],
+  "Վերին Անտառային": ["Verin Antarayin", "Verin Antarayin"],
+  "Պարույր Սևակ 51/2": ["Paruyr Sevak 51/2", "Paruyr Sevak 51/2"],
+  "Նար-Դոսի 3-րդ նրբանցք": ["Nar-Dos, 3rd lane", "Nar-Dos, 3rd lane"],
+  "Նիկողայոս Տիգրանյան": ["Nikoghayos Tigranyan", "Nikoghayos Tigranyan"],
+  "Կարապետ Ուլնեցի 58": ["Karapet Ulnetsi 58", "Karapet Ulnetsi 58"],
+  "Ադոնց 6/1": ["Adonts 6/1", "Adonts 6/1"],
+  "Պարույր Սևակ 51/1": ["Paruyr Sevak 51/1", "Paruyr Sevak 51/1"],
+  "Ադոնց": ["Adonts", "Adonts"],
+  "Նալբանդյան": ["Nalbandyan", "Nalbandyan"],
+  "Կարապետ Ուլնեցի 58/20 Բ": [
+    "Karapet Ulnetsi 58/20 B",
+    "Karapet Ulnetsi 58/20 B"
+  ],
+  "Պուշկին": ["Pushkin", "Pushkin"],
+  "Բեկնազարյան": ["Beknazaryan", "Beknazaryan"],
+  "Աբովյան 28": ["Abovyan 28", "Abovyan 28"],
+  "Դավթաշեն 6-րդ փողոց": ["Davtashen 6th St.", "Davtashen 6th St."],
+  "Զովեր Էկո Ռեզիդենս": ["Zover Eco Residence", "Zover Eco Residence"],
+  "Արղության": ["Arghutyan", "Arghutyan"],
+  "Մամիկոնյանց 41": ["Mamikonyants 41", "Mamikonyants 41"],
+  "Հայտի մասին": ["Request details", "О заявке"],
+  "Հայտի տեսակ": ["Request type", "Тип заявки"],
+  "Փնտրում եմ": ["Looking for", "Ищу"],
+  "Առաջարկում եմ": ["Offering", "Предлагаю"],
+  "Կոնտակտային տվյալներ": ["Contact details", "Контактные данные"],
+  "Անուն Ազգանուն": ["Full name", "Имя и фамилия"],
+  "Էլեկտրոնային հասցե": ["Email", "Электронная почта"],
+  "Գույքի տվյալներ": ["Property details", "Об объекте"],
+  "Մարզ": ["Region", "Регион"],
+  "Համայնք": ["Community", "Община"],
+  "Ընտրել": ["Select", "Выбрать"],
+  "Գին, $": ["Price, $", "Цена, $"],
+  "Նշեք վավեր էլ․ հասցե։": [
+    "Enter a valid email.",
+    "Введите корректный адрес."
+  ],
+  "Դասավորել": ["Sort by", "Сортировка"],
+  "Ըստ կատալոգի": ["Catalog order", "По каталогу"],
+  "Գին՝ աճման կարգով": ["Price, low to high", "Сначала дешевле"],
+  "Գին՝ նվազման կարգով": ["Price, high to low", "Сначала дороже"],
+  "Մակերես՝ աճման կարգով": ["Area, ascending", "Сначала меньшая площадь"],
+  "Մակերես՝ նվազման կարգով": ["Area, descending", "Сначала большая площадь"],
+  "Հանձնման տարի": ["Completion year", "Год сдачи"],
+  "Նման առաջարկներ": ["Similar listings", "Похожие предложения"],
+  "Տվյալները ճշտեք գործակալի հետ։": [
+    "Confirm details with the agent.",
+    "Уточните данные у агента."
+  ],
+  "Ցանկի տվյալները՝ 29.12.2026։ Կոդերը տեղական են։": [
+    "Catalog snapshot from 29 Dec 2026. Codes are local.",
+    "Данные на 29.12.2026. Коды локальные."
+  ],
+  "Ցանկում": ["In catalog", "В каталоге"],
+  "Վերանորոգման հայտ": ["Renovation request", "Заявка на ремонт"],
+  "Դիտել քարտեզին": ["View on map", "На карте"],
+  "Խմբում": ["In group", "В группе"],
+  "Նախագծի տվյալները": ["Project details", "Данные проекта"],
+  "Ճշտել գինը": ["Ask for price", "Уточнить цену"],
+  "Ցուցադրական օրինակներ": ["Demo apartments", "Демонстрационные квартиры"],
+  "Սրանք հորինված օրինակներ են և չեն վաճառվում։": [
+    "These fictional examples are not for sale.",
+    "Эти вымышленные квартиры не продаются."
+  ],
+  "Վաճառված օրինակը տեսնելու համար միացրեք վերևի վանդակը։": [
+    "Check the box above to include the sold example.",
+    "Отметьте поле выше для показа проданного примера."
+  ]
 }

@@ -12,12 +12,6 @@ import {
   Cell,
 } from "recharts";
 import {
-  useReactTable,
-  getCoreRowModel,
-  getSortedRowModel,
-  flexRender,
-} from "@tanstack/react-table";
-import {
   LayoutDashboard,
   Building2,
   Search,
@@ -222,7 +216,7 @@ function download(rows, columns, current) {
   const csv = [
     cells(["Ցուցադրական տվյալներ", dateRange(current)]),
     cells(columns.map((c) => c.header)),
-    ...rows.map((r) => cells(columns.map((c) => r.getValue(c.accessorKey)))),
+    ...rows.map((r) => cells(columns.map((c) => r[c.accessorKey]))),
   ].join("\r\n");
   const a = document.createElement("a");
   a.href = URL.createObjectURL(
@@ -286,17 +280,16 @@ function Ranking({ current, page }) {
       },
     }));
   }, [query]);
-  const table = useReactTable({
-    columns,
-    data,
-    state: { sorting },
-    onSortingChange: sort,
-    enableSortingRemoval: false,
-    enableMultiSort: false,
-    getCoreRowModel: getCoreRowModel(),
-    getSortedRowModel: getSortedRowModel(),
-  });
-  const rows = table.getRowModel().rows;
+  const [{ id, desc }] = sorting;
+  const rows = useMemo(
+    () =>
+      [...data].sort((a, b) => {
+        const delta =
+          id === "title" ? a.title.localeCompare(b.title, "hy") : a[id] - b[id];
+        return desc ? -delta : delta;
+      }),
+    [data, id, desc],
+  );
   return (
     <section className="ad-panel ad-ranking">
       <div className="ad-rank-head">
@@ -347,44 +340,57 @@ function Ranking({ current, page }) {
       >
         <table>
           <thead>
-            {table.getHeaderGroups().map((g) => (
-              <tr key={g.id}>
-                {g.headers.map((h) => {
-                  const order = h.column.getIsSorted(),
-                    Icon =
-                      order === "desc"
-                        ? ArrowDown
-                        : order === "asc"
-                          ? ArrowUp
-                          : ArrowUpDown;
-                  return (
-                    <th
-                      scope="col"
-                      key={h.id}
-                      aria-sort={
-                        order
-                          ? order === "desc"
-                            ? "descending"
-                            : "ascending"
-                          : "none"
+            <tr>
+              {columns.map((h) => {
+                const order =
+                    h.accessorKey === id ? (desc ? "desc" : "asc") : null,
+                  Icon =
+                    order === "desc"
+                      ? ArrowDown
+                      : order === "asc"
+                        ? ArrowUp
+                        : ArrowUpDown;
+                return (
+                  <th
+                    scope="col"
+                    key={h.accessorKey}
+                    aria-sort={
+                      order
+                        ? order === "desc"
+                          ? "descending"
+                          : "ascending"
+                        : "none"
+                    }
+                  >
+                    <button
+                      onClick={() =>
+                        sort([
+                          {
+                            id: h.accessorKey,
+                            desc: order
+                              ? order === "asc"
+                              : h.accessorKey !== "title",
+                          },
+                        ])
                       }
                     >
-                      <button onClick={h.column.getToggleSortingHandler()}>
-                        {h.column.columnDef.header}
-                        <Icon />
-                      </button>
-                    </th>
-                  );
-                })}
-              </tr>
-            ))}
+                      {h.header}
+                      <Icon />
+                    </button>
+                  </th>
+                );
+              })}
+            </tr>
           </thead>
           <tbody>
             {rows.map((r) => (
-              <tr key={r.id}>
-                {r.getVisibleCells().map((c) => (
-                  <td key={c.id}>
-                    {flexRender(c.column.columnDef.cell, c.getContext())}
+              <tr key={r.id || r.link}>
+                {columns.map((c) => (
+                  <td key={c.accessorKey}>
+                    {c.cell({
+                      row: { original: r },
+                      getValue: () => r[c.accessorKey],
+                    })}
                   </td>
                 ))}
               </tr>

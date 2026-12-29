@@ -1,4 +1,4 @@
-import { values, covers, aliases } from "./catalog.js";
+import { values, covers, aliases, developers } from "./catalog.js";
 export { developers } from "./catalog.js";
 export const profiles = {
   opus: {
@@ -68,9 +68,29 @@ export function results(data, apartments, f) {
     return [...data, ...apartments].filter(
       (p) => p.id === code && (p.status !== "sold" || f.sold === "1"),
     );
-  if (type) return data.filter((p) => p.type === type && matches(p, f));
+  if (type) {
+    const rows = data.filter(
+      (p) =>
+        p.type === type &&
+        matches(p, f) &&
+        ok(f.floor, p.floor) &&
+        ok(f.floors, p.floors),
+    );
+    if (["price", "priceDesc", "area", "areaDesc"].includes(f.sort)) {
+      const field = f.sort.startsWith("price") ? "price" : "area";
+      rows.sort(
+        (a, b) => (a[field] - b[field]) * (f.sort.endsWith("Desc") ? -1 : 1),
+      );
+    }
+    return rows;
+  }
   const projects = data.filter(
-    (p) => !p.type && locationMatches(p, f) && projectMatches(p.title, f),
+    (p) =>
+      !p.type &&
+      ok(f.developer, developers.find((d) => d.id === p.developer)?.title) &&
+      ok(f.year, p.year) &&
+      locationMatches(p, f) &&
+      projectMatches(p.title, f),
   );
   const subset = apartments.filter(
     (p) => projects.some((t) => t.id === p.project) && matches(p, f),
@@ -105,6 +125,14 @@ export function cleanFilters(raw, catalog) {
     };
   }
   const out = { type };
+  if (type && ["price", "priceDesc", "area", "areaDesc"].includes(raw.sort))
+    out.sort = raw.sort;
+  if (!type) {
+    for (const k of ["developer", "year"]) if (raw[k]) out[k] = raw[k];
+  }
+  if (type) {
+    for (const k of ["floor", "floors"]) if (raw[k]) out[k] = raw[k];
+  }
   for (const key of [
     "place",
     "rooms",

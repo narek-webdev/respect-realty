@@ -1,3 +1,7 @@
+const remoteMap = process.env.RR_PREVIEW_CDN === "1";
+const fallback = remoteMap
+  ? { alias: { leaflet: "./leaflet-preview.js" } }
+  : {};
 const fs = require("node:fs"),
   esbuild = require("esbuild");
 const read = (file) => fs.readFileSync(file, "utf8");
@@ -18,7 +22,7 @@ const assets = Object.fromEntries(
   }),
 );
 const css = (
-  read("node_modules/leaflet/dist/leaflet.css") +
+  (remoteMap ? "" : read("node_modules/leaflet/dist/leaflet.css")) +
   read("dist/style.css") +
   "\n" +
   read("polish.css")
@@ -36,6 +40,7 @@ const js = esbuild.buildSync({
     resolveDir: __dirname,
   },
   bundle: true,
+  ...fallback,
   minify: true,
   write: false,
 }).outputFiles[0].text;
@@ -43,6 +48,7 @@ if (source.includes('src={"img/') || css.includes("url(undefined)"))
   throw Error("asset");
 new Function(js);
 const page = read("dist/index.html")
+  .replace(/<link rel="(?:modulepreload|preload|icon)"[^>]*>/g, "")
   .replace(/<link rel="stylesheet" href="polish[^>]+>/, "")
   .replace(/<link rel="stylesheet"[^>]+>/, () => "<style>" + css + "</style>")
   .replace(/<script defer[^>]+><\/script>/, "")
@@ -51,4 +57,4 @@ const page = read("dist/index.html")
     () =>
       "<script>" + js.replace(/<\/script/gi, "<\\/script") + "</script></body>",
   );
-fs.writeFileSync(process.argv[2] || "Respect-Realty-3.12.html", page);
+fs.writeFileSync(process.argv[2] || "Respect-Realty-3.15.html", page);

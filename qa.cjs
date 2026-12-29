@@ -6,6 +6,11 @@ const url = "http://127.0.0.1:4187/",
   fail = [];
 const routes = [
   "home",
+  "request",
+  "request?property=s101",
+  "item/s101",
+  "item/r119",
+  "list?type=1&sort=areaDesc",
   "developers",
   ...[
     "arm-construct",
@@ -252,7 +257,9 @@ async function check(engine) {
     )
       fail.push(engine.name() + " input outline");
     await page.keyboard.press("Escape");
-    if (await page.locator(".projectCarousel button:not(.projectStrip *)").count())
+    if (
+      await page.locator(".projectCarousel button:not(.projectStrip *)").count()
+    )
       throw Error("Unexpected project carousel controls");
     const firstProject = page.locator(".projectStrip article a").first();
     await firstProject.press("ArrowRight");

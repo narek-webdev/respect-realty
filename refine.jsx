@@ -199,7 +199,7 @@ export function Advanced({ draft, edit, budget, qty, error }) {
         <label>
           {tr("Գույքի կոդ")}
           <input
-            placeholder="2791 / C1-02"
+            placeholder="S101 / C1-02"
             maxLength={60}
             value={draft.code || ""}
             onChange={(e) => set("code", e.target.value)}
@@ -209,11 +209,20 @@ export function Advanced({ draft, edit, budget, qty, error }) {
           <p>{tr("Կոդով որոնելիս մյուս պայմանները չեն կիրառվում։")}</p>
         ) : (
           <div className="filterGrid">
-            {["place", "kind", ...(!type ? ["project"] : []), "rooms"].map(
-              picker,
-            )}
+            {[
+              "place",
+              "kind",
+              ...(!type ? ["project", "developer", "year"] : []),
+              "rooms",
+            ].map(picker)}
             <div className="ranges">
-              {["min", "max", "area", "areaMax"].map(field)}
+              {[
+                "min",
+                "max",
+                "area",
+                "areaMax",
+                ...(type ? ["floor", "floors"] : []),
+              ].map(field)}
             </div>
             {!!type &&
               ["building", "condition", "baths", "fresh", "balcony"].map(

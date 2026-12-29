@@ -1,3 +1,4 @@
+import { clusterPins } from "./clusters.js";
 import React, { useState, useRef, useEffect } from "react";
 import { useLocale } from "./locale.jsx";
 import { Phone, Send, MessageCircle, Plus } from "lucide-react";
@@ -96,7 +97,7 @@ export function Reviews() {
       </div>
       <a
         className="wine"
-        href="https://respectrealty.am/mer-masin/"
+        href="https://respectrealty.am/about"
         target="_blank"
         rel="noreferrer"
       >
@@ -124,7 +125,17 @@ const points = {
   2791: [40.21543, 44.57889],
   636: [40.20277, 44.49872],
 };
-const point = (p) => points[p.project || p.id];
+const districts = {
+  Ավան: points[2791],
+  Արաբկիր: points[636],
+  "Քանաքեռ-Զեյթուն": points.opus,
+  Դավթաշեն: [40.222, 44.48],
+  Կենտրոն: [40.18, 44.514],
+  "Մալաթիա–Սեբաստիա": [40.171, 44.45],
+  Աջափնյակ: [40.206, 44.464],
+  "Նոր Նորք": points.gyur,
+};
+const point = (p) => points[p.project || p.id] || districts[p.place];
 export function Explorer({ items, linkTo }) {
   const { tr, money, lang } = useLocale();
   const host = useRef(null),
@@ -145,7 +156,8 @@ export function Explorer({ items, linkTo }) {
   useEffect(() => {
     let alive = true;
     import("leaflet")
-      .then(({ default: L }) => {
+      .then(({ default: L }) => (L.load ? L.load() : L))
+      .then((L) => {
         if (!alive) return;
         const instance = L.map(host.current, {
           scrollWheelZoom: false,
@@ -161,27 +173,51 @@ export function Explorer({ items, linkTo }) {
           .on("tileerror", () => {
             if (alive) fail(true);
           });
-        pins.current = items.map((p, i) => {
-          const marker = L.marker(point(p), {
-            title: tr(p.title),
-            alt: tr(p.title),
-            icon: L.divIcon({
-              className: "numberPin",
-              html: String(i + 1),
-              iconSize: [34, 34],
-            }),
-          }).addTo(instance);
-          marker.on("click", () => {
-            set(i);
-            filter(null);
-            requestAnimationFrame(() =>
-              rows.current[i]?.scrollIntoView({ block: "nearest" }),
-            );
-          });
-          return marker;
-        });
-        pins.current[0]?.getElement()?.classList.add("chosen");
+        const layer = L.layerGroup().addTo(instance);
+        const draw = () => {
+          layer.clearLayers();
+          pins.current = [];
+          const groups = clusterPins(
+            items.map((p) => instance.latLngToLayerPoint(point(p))),
+          );
+          for (const ids of groups) {
+            const i = ids[0],
+              p = items[i],
+              grouped = ids.length > 1;
+            const title = grouped
+              ? tr("Խմբում") + " · " + ids.length
+              : tr(p.title);
+            const marker = L.marker(point(p), {
+              title,
+              alt: title,
+              icon: L.divIcon({
+                className: "numberPin" + (grouped ? " clustered" : ""),
+                html: String(grouped ? ids.length : i + 1),
+                iconSize: [36, 36],
+              }),
+            }).addTo(layer);
+            pins.current[i] = marker;
+            marker.on("click", () => {
+              const bounds = L.latLngBounds(ids.map((j) => point(items[j])));
+              if (
+                grouped &&
+                !bounds.getNorthEast().equals(bounds.getSouthWest()) &&
+                instance.getZoom() < 19
+              ) {
+                instance.fitBounds(bounds, { padding: [45, 45], maxZoom: 19 });
+                return;
+              }
+              set(i);
+              filter(grouped ? ids : null);
+              requestAnimationFrame(() =>
+                rows.current[i]?.scrollIntoView({ block: "nearest" }),
+              );
+            });
+          }
+        };
         fit();
+        draw();
+        instance.on("zoomend", draw);
         const observer = new ResizeObserver(() => instance.invalidateSize());
         observer.observe(host.current);
         instance.on("unload", () => observer.disconnect());

@@ -1,3 +1,5 @@
+import listings from "./listings.json";
+import { RequestPage } from "./request.jsx";
 import { Chat, Dock, Explorer, Reviews, useShelf } from "./explore.jsx";
 import {
   Picker,
@@ -85,18 +87,6 @@ const data = [
     75,
     3,
   ],
-  [
-    "636",
-    "2 սենյականոց բնակարան",
-    "Արաբկիր",
-    "rent33.webp",
-    "Վերին Ատառային",
-    ["rent2.webp"],
-    2,
-    900,
-    42,
-    2,
-  ],
 ].map(
   ([
     id,
@@ -139,7 +129,12 @@ const data = [
       : { verifiedAddress: profiles[id]?.address || address }),
   }),
 );
-data.push(...moreProjects);
+const [archived] = data.splice(
+  data.findIndex((p) => p.id === "2791"),
+  1,
+);
+archived.archived = true;
+data.push(...moreProjects, ...listings);
 const projectById = (id) => data.find((p) => p.id === id && !p.type);
 const apartments = units.map((u) => {
   const project = projectById(u.project),
@@ -249,7 +244,9 @@ function Shell({ children, current, route }) {
             <button
               className="primary"
               aria-label={tr("Նոր հայտ")}
-              onClick={() => open("request")}
+              onClick={() =>
+                open("request", current?.archived ? null : current)
+              }
             >
               <Plus />
               {tr("Նոր հայտ")}
@@ -311,7 +308,9 @@ function Shell({ children, current, route }) {
           {tr("© Respect Realty · Փորձնական տարբերակ")}
         </div>
       </footer>
-      {route !== "submit-property" && <Dock p={current} open={open} />}
+      {route !== "request" && route !== "submit-property" && (
+        <Dock p={current} open={open} />
+      )}
     </>
   );
 }
@@ -521,7 +520,12 @@ function Card({ p }) {
             src={asset(p.cardImage || p.img)}
             alt={tr(p.title)}
           />
-          {p.type > 0 && <span>{tr(heads[p.type])}</span>}
+          {p.type > 0 && (
+            <span>
+              {tr(heads[p.type])}
+              {p.exclusive ? " · Exclusive" : ""}
+            </span>
+          )}
         </div>
         <div className="copy">
           <h3>{p.price ? money(p.price, p.type) : tr(p.title)}</h3>
@@ -530,10 +534,26 @@ function Card({ p }) {
             {tr(p.place)}
             {p.type > 0 ? ", " + tr(p.address) : ""}
           </div>
+          {!p.type && (
+            <small>
+              {developers.find((d) => d.id === p.developer)?.title}{" "}
+              {p.year && " · " + p.year}
+              {p.id === "opus" && (
+                <>
+                  <br />
+                  {tr("Ցանկում")} · 47.65 {tr("մ²")} · {money(40000000, 0)} ·{" "}
+                  {money(40000000 / 47.65, 0)}/{tr("մ²")}
+                </>
+              )}
+            </small>
+          )}
           {p.type > 0 && (
             <small>
               {p.rooms} {tr("սենյակ ·")} {p.area} {tr("մ² · ID")} {p.id} ·{" "}
-              {tr(p.building)}
+              {tr(p.building)} · {tr(p.kind)}{" "}
+              {p.floor
+                ? " · " + tr("Հարկ") + " " + p.floor + "/" + p.floors
+                : ""}
               {p.type === 2 ? " " + tr("· Ժամկետը ճշտել") : ""}
             </small>
           )}
@@ -680,11 +700,7 @@ function Home() {
                   <ChevronRight />
                 </a>
               </div>
-              {data
-                .filter((p) => p.type === type)
-                .map((p) => (
-                  <Card p={p} key={p.id} />
-                ))}
+              <Grid items={data.filter((p) => p.type === type).slice(0, 4)} />
             </section>
           ))}
         </div>
@@ -696,6 +712,7 @@ function Home() {
           ))}
         </Rail>
         <HomeServices />
+        <Reviews />
       </div>
     </>
   );
@@ -751,6 +768,29 @@ function Alternatives({ f }) {
         </a>
       )}
     </div>
+  );
+}
+function ExampleStock({ sold }) {
+  const { tr } = useLocale();
+  return (
+    <details className="exampleStock">
+      <summary>{tr("Ցուցադրական օրինակներ")}</summary>
+      <p>{tr("Սրանք հորինված օրինակներ են և չեն վաճառվում։")}</p>
+      {["available", "reserved", ...(sold ? ["sold"] : [])].map((key, i) => (
+        <div key={key}>
+          <b>DEMO-0{i + 1}</b>
+          <span>
+            {2 + i} {tr("սենյակ")} · {48 + i * 12} {tr("մ²")}
+          </span>
+          <strong>{tr(statuses[key])}</strong>
+        </div>
+      ))}
+      {!sold && (
+        <small>
+          {tr("Վաճառված օրինակը տեսնելու համար միացրեք վերևի վանդակը։")}
+        </small>
+      )}
+    </details>
   );
 }
 function List({ f, favorites, mapMode }) {
@@ -864,7 +904,36 @@ function List({ f, favorites, mapMode }) {
           </div>
         </>
       )}
+      {f.view === "units" && !code && !mapMode && !favorites && (
+        <ExampleStock sold={f.sold === "1"} />
+      )}
       <Rate />
+      {!!type && !favorites && !code && (
+        <>
+          <label className="catalogOrder">
+            {tr("Դասավորել")}
+            <select
+              value={f.sort || ""}
+              onChange={(e) =>
+                (location.hash = dest(type, { ...f, sort: e.target.value }))
+              }
+            >
+              {Object.entries({
+                "": "Ըստ կատալոգի",
+                price: "Գին՝ աճման կարգով",
+                priceDesc: "Գին՝ նվազման կարգով",
+                area: "Մակերես՝ աճման կարգով",
+                areaDesc: "Մակերես՝ նվազման կարգով",
+              }).map(([k, v]) => (
+                <option key={k} value={k}>
+                  {tr(v)}
+                </option>
+              ))}
+            </select>
+          </label>
+          <small>{tr("Ցանկի տվյալները՝ 29.12.2026։ Կոդերը տեղական են։")}</small>
+        </>
+      )}
       {items.length ? (
         <>
           <p>
@@ -965,25 +1034,27 @@ function Detail({ p }) {
       <div className="detail">
         <div>
           {gallery}
-          <div className="mini">
-            {p.pics.map((pic, n) => (
-              <button
-                aria-label={tr("Նկար") + " " + (n + 1)}
-                aria-pressed={n === i}
-                key={pic}
-                onClick={() => set(n)}
-              >
-                <img src={"img/" + pic} alt="" />
-              </button>
-            ))}
-          </div>
+          {p.pics.length > 1 && (
+            <div className="mini">
+              {p.pics.map((pic, n) => (
+                <button
+                  aria-label={tr("Նկար") + " " + (n + 1)}
+                  aria-pressed={n === i}
+                  key={pic}
+                  onClick={() => set(n)}
+                >
+                  <img src={"img/" + pic} alt="" />
+                </button>
+              ))}
+            </div>
+          )}
         </div>
         <div className="info">
           <div className="row">
             <b>
               {tr(heads[p.type])} {p.price ? " · ID " + p.id : ""}
             </b>
-            <Like p={p} />
+            {!p.archived && <Like p={p} />}
           </div>
           <h1>{tr(p.title)}</h1>
           <button type="button" className="address" onClick={showLocation}>
@@ -994,7 +1065,7 @@ function Detail({ p }) {
             <>
               <h2>{money(p.price, p.type)}</h2>
               <p>
-                {p.rooms} {tr("սենյակ ·")} {p.area} {tr("մ² ·")}{" "}
+                {tr(p.kind)} · {p.rooms} {tr("սենյակ ·")} {p.area} {tr("մ² ·")}{" "}
                 {p.type === 1
                   ? money(p.price / p.area, p.type) + "/" + tr("մ²")
                   : tr("Վճարման ժամկետը ճշտել")}
@@ -1002,9 +1073,10 @@ function Detail({ p }) {
               <dl className="facts">
                 {[
                   ["Շինության տիպ", tr(p.building)],
-                  ["Սանհանգույցներ", p.baths],
+                  ["Հարկ", p.floor || tr("Ճշտել")],
+                  ["Սանհանգույցներ", p.baths || tr("Ճշտել")],
                   ["Նորակառույց", tr(p.fresh)],
-                  ["Շենքի հարկերի քանակ", p.floors],
+                  ["Շենքի հարկերի քանակ", p.floors || tr("Ճշտել")],
                   ["Պատշգամբ", tr("Ճշտել")],
                   ["Վերանորոգում", tr("Ճշտել")],
                 ].map(([key, val]) => (
@@ -1014,13 +1086,20 @@ function Detail({ p }) {
                   </div>
                 ))}
               </dl>
-              <p>
-                {tr(
-                  p.type === 1
-                    ? "Ռուբինյանց փողոցի բնակարանը գտնվում է Ավանում՝ առօրյա ծառայությունների մոտ։"
-                    : "Վերին Ատառայինի լուսավոր բնակարանը հանգիստ հատվածում է և ունի երկու սենյակ։",
-                )}
-              </p>
+              {p.source && p.id !== "s113" && (
+                <a
+                  className="wine"
+                  href={p.source}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  Respect Realty <ArrowUpRight />
+                </a>
+              )}
+              {p.archived && <strong>{tr("Արխիվային հայտարարություն")}</strong>}
+              {(p.archived || p.review) && (
+                <p>{tr("Տվյալները ճշտեք գործակալի հետ։")}</p>
+              )}
             </>
           ) : (
             <p>
@@ -1064,6 +1143,19 @@ function Detail({ p }) {
       </div>
       {!p.type && <Inventory project={p} />}
       <MapPanel p={p} />
+      <h2>{tr("Նման առաջարկներ")}</h2>
+      <Grid
+        items={data
+          .filter((x) => x.type === p.type && x.id !== p.id)
+          .sort(
+            (a, b) =>
+              Number(b.place === p.place) - Number(a.place === p.place) ||
+              Number(b.kind === p.kind) - Number(a.kind === p.kind) ||
+              Math.abs((a.price || 0) - (p.price || 0)) -
+                Math.abs((b.price || 0) - (p.price || 0)),
+          )
+          .slice(0, 3)}
+      />
       {full && (
         <Modal close={() => view(false)} big title={title}>
           {" "}
@@ -1294,6 +1386,19 @@ function Developers({ id }) {
                 {tr("Կառուցապատողներ")} <ChevronRight />
               </a>
               <h1>{dev.title}</h1>
+              <p>
+                {[...new Set(projects.map((x) => tr(x.place)))].join(" · ")}
+              </p>
+              {projects.length > 0 && (
+                <a
+                  className="wine"
+                  href={
+                    "#map?type=0&developer=" + encodeURIComponent(dev.title)
+                  }
+                >
+                  {tr("Դիտել քարտեզին")} →
+                </a>
+              )}
             </div>
           </div>
           <h2>{tr("Նախագծեր մեր ցանկում")}</h2>
@@ -1916,14 +2021,14 @@ function App() {
   useReveals(hash);
   const [path, q] = hash.slice(1).split("?"),
     [route, id] = path.split("/"),
-    p = catalog.find((x) => x.id === id),
+    p = id === archived.id ? archived : catalog.find((x) => x.id === id),
     f = cleanFilters(Object.fromEntries(new URLSearchParams(q)), catalog);
   const current =
     p && ((route === "item" && !p.code) || (route === "apartment" && p.code))
       ? p
       : null;
   effect(() => {
-    if (current)
+    if (current && !current.archived)
       setRecent((old) =>
         [current.id, ...old.filter((id) => id !== current.id)].slice(0, 12),
       );
@@ -1969,7 +2074,18 @@ function App() {
       removeEventListener("hashchange", change);
     };
   }, []);
-  const open = (kind, p) => m({ kind, p }),
+  const open = (kind, p) => {
+      if (kind !== "request") return m({ kind, p });
+      if (p?.archived) p = null;
+      m(null);
+      location.hash =
+        "request" +
+        (p?.id
+          ? "?property=" + encodeURIComponent(p.id)
+          : p?.title
+            ? "?service=renovation"
+            : "");
+    },
     close = () => m(null);
   function toggle(id) {
     const next = saved.includes(id)
@@ -2005,6 +2121,16 @@ function App() {
             ) &&
               path.includes("/")) ? (
               <Missing />
+            ) : route === "request" ? (
+              <RequestPage
+                back={<Back />}
+                property={catalog.find(
+                  (x) => x.id === new URLSearchParams(q).get("property"),
+                )}
+                renovation={
+                  new URLSearchParams(q).get("service") === "renovation"
+                }
+              />
             ) : route === "developers" ? (
               <Developers />
             ) : route === "developer" && developers.some((d) => d.id === id) ? (
@@ -2038,59 +2164,45 @@ function App() {
           </div>
         </Shell>
         {modal && (
-          <Modal
-            title={modal.kind === "menu" ? tr("Մենյու") : tr("Նոր հայտ")}
-            close={close}
-          >
-            {modal.kind === "menu" ? (
-              <div
-                className="menu"
-                onClick={(e) => {
-                  if (e.target.closest("a")) close();
-                }}
-              >
-                {[
-                  home,
-                  href(),
-                  href(1),
-                  href(2),
-                  "#developers",
-                  "#map?type=0",
-                  "#recent",
-                  "#saved",
-                  "#calc",
-                  ...Object.keys(pages).map((k) => "#" + k),
-                ].map((h, i) => (
-                  <a href={h} key={h}>
-                    {
-                      [
-                        tr("Գլխավոր"),
-                        ...heads.map(tr),
-                        tr("Կառուցապատողներ"),
-                        tr("Որոնում քարտեզի վրա"),
-                        tr("Վերջերս դիտված գույքեր"),
-                        tr("Նախընտրածներ"),
-                        tr("Հիփոթեքային հաշվիչ"),
-                        ...Object.values(pages).map(tr),
-                      ][i]
-                    }
-                    <ChevronRight />
-                  </a>
-                ))}
-                <button className="primary" onClick={() => open("request")}>
-                  {tr("Նոր հայտ")}
-                </button>
-              </div>
-            ) : (
-              <>
-                {!modal.p && (
-                  <a className="wine" href="#submit-property">
-                    {tr("Վաճառել կամ վարձով տալ գույք")} <ChevronRight />
-                  </a>
-                )}
-                <Request p={modal.p} />
-              </>
-            )}
+          <Modal title={tr("Մենյու")} close={close}>
+            <div
+              className="menu"
+              onClick={(e) => {
+                if (e.target.closest("a")) close();
+              }}
+            >
+              {[
+                home,
+                href(),
+                href(1),
+                href(2),
+                "#developers",
+                "#map?type=0",
+                "#recent",
+                "#saved",
+                "#calc",
+                ...Object.keys(pages).map((k) => "#" + k),
+              ].map((h, i) => (
+                <a href={h} key={h}>
+                  {
+                    [
+                      tr("Գլխավոր"),
+                      ...heads.map(tr),
+                      tr("Կառուցապատողներ"),
+                      tr("Որոնում քարտեզի վրա"),
+                      tr("Վերջերս դիտված գույքեր"),
+                      tr("Նախընտրածներ"),
+                      tr("Հիփոթեքային հաշվիչ"),
+                      ...Object.values(pages).map(tr),
+                    ][i]
+                  }
+                  <ChevronRight />
+                </a>
+              ))}
+              <button className="primary" onClick={() => open("request")}>
+                {tr("Նոր հայտ")}
+              </button>
+            </div>
           </Modal>
         )}
       </context.Provider>

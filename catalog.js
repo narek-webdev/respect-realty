@@ -143,6 +143,8 @@ export const regions = {
   "Վայոց ձոր": ["Եղեգնաձոր", "Վայք"],
 };
 export const choices = {
+  developer: developers.map((d) => d.title),
+  year: ["2028", "2031"],
   kind: [
     "Բնակարան",
     "Առանձնատուն",
@@ -180,6 +182,10 @@ export const choices = {
   balcony: ["Այո", "Ոչ"],
 };
 export const labels = {
+  developer: "Կառուցապատող",
+  year: "Հանձնման տարի",
+  floor: "Հարկ",
+  floors: "Շենքի հարկերի քանակ",
   kind: "Գույքի տեսակ",
   place: "Տարածաշրջան",
   project: "Նախագիծ",
