@@ -564,7 +564,9 @@ function ListingCard({ p }) {
           </div>
           <div className="listingAddress">
             <MapPin aria-hidden="true" />
-            {tr(p.place)}, {tr(p.address)}
+            <span>
+              {tr(p.place)}, {tr(p.address)}
+            </span>
           </div>
           <div className="listingFacts">
             <span>
@@ -606,6 +608,8 @@ function Card({ p }) {
   const { tr, money } = useLocale();
   if (p.code) return <UnitCard p={p} />;
   if (p.type) return <ListingCard p={p} />;
+  const developer = developers.find((d) => d.id === p.developer);
+  const unit = apartments.find((a) => a.project === p.id);
   return (
     <article className="projectCard">
       <a href={linkTo(p)}>
@@ -622,20 +626,36 @@ function Card({ p }) {
             <MapPin aria-hidden="true" />
             {tr(p.place)}
           </div>
-          <small>
-            <Building2 aria-hidden="true" />{" "}
-            {developers.find((d) => d.id === p.developer)?.title}
-            {p.year && (
-              <span className="completionYear">
-                <CalendarDays aria-hidden="true" /> {p.year}
+          <small className="projectMeta">
+            <span className="projectPartners">
+              {developer && (
+                <span className="projectDatum">
+                  <Building2 aria-hidden="true" />
+                  <span>{developer.title}</span>
+                </span>
+              )}
+              {p.year && (
+                <span className="projectDatum">
+                  <CalendarDays aria-hidden="true" />
+                  <span>{p.year}</span>
+                </span>
+              )}
+            </span>
+            {unit ? (
+              <span className="projectOffer">
+                <span>
+                  {tr("Ցանկում")} · {unit.area} {tr("մ²")}
+                </span>
+                <strong>{money(unit.price, 0)}</strong>
+                <span>
+                  {money(unit.price / unit.area, 0)}/{tr("մ²")}
+                </span>
               </span>
-            )}
-            {p.id === "opus" && (
-              <>
-                <br />
-                {tr("Ցանկում")} · 47.65 {tr("մ²")} · {money(40000000, 0)} ·{" "}
-                {money(40000000 / 47.65, 0)}/{tr("մ²")}
-              </>
+            ) : (
+              <span className="projectStreet">
+                <span>{tr(p.address)}</span>
+                <ChevronRight aria-hidden="true" />
+              </span>
             )}
           </small>
         </div>
@@ -1158,7 +1178,9 @@ function Detail({ p }) {
           <h1>{tr(p.title)}</h1>
           <button type="button" className="address" onClick={showLocation}>
             <MapPin />
-            {tr(p.place)}, {tr(p.address)}
+            <span>
+              {tr(p.place)}, {tr(p.address)}
+            </span>
           </button>
           {p.price ? (
             <>

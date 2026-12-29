@@ -1,8 +1,12 @@
 :root {
-  --w: #651c32;
+  --ink-secondary: #4a5568;
+  --icon: #718096;
+  --surface: #f7fafc;
+  --accent-dark: #5d5143;
+  --w: #756655;
   --t: #8b7a66;
-  --d: #3d2b26;
-  --e: #e8e3df;
+  --d: #1a202c;
+  --e: #e2e8f0;
   font:
     16px/1.5 Arial,
     system-ui,
@@ -86,7 +90,7 @@ header {
   top: 0;
   z-index: 5;
   background: white;
-  box-shadow: 0 2px 12px #3d2b2612;
+  box-shadow: 0 2px 12px #1a202c12;
 }
 .bar,
 nav,
@@ -979,7 +983,7 @@ a.wine,
   flex-direction: column;
   gap: 8px;
   padding: clamp(20px, 4vw, 56px);
-  background: linear-gradient(transparent 20%, #3d2b26ed);
+  background: linear-gradient(transparent 20%, #1a202ced);
   border-radius: 18px;
   color: white;
 }

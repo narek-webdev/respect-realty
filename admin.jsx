@@ -56,7 +56,7 @@ const pages = [
   ["Որոնումներ", Search, ["searches", "empty"]],
   ["Հայտեր և կապ", Inbox, ["leads", "calls"]],
 ];
-const palette = ["#651c32", "#8b7a66", "#3d2b26", "#e8e3df"];
+const palette = ["#756655", "#718096", "#1a202c", "#e2e8f0"];
 const dateRange = (r) =>
   formatDay(r.start, true) + " – " + formatDay(r.end, true);
 function Trend({ current, previous, metric }) {
@@ -493,7 +493,9 @@ export default function Admin({ catalog, queries, logo }) {
               const [name, Icon] = metrics[k],
                 count = current.totals[k],
                 prior = previous.totals[k],
-                change = (count - prior) / prior;
+                change = prior
+                  ? Number((((count - prior) / prior) * 100).toFixed(1))
+                  : null;
               return (
                 <button
                   key={k}
@@ -508,7 +510,7 @@ export default function Admin({ catalog, queries, logo }) {
                   <small>
                     {prior
                       ? (change > 0 ? "+" : "") +
-                        (change * 100).toFixed(1).replace(".", ",") +
+                        change.toFixed(1).replace(".", ",") +
                         "%"
                       : "—"}{" "}
                     <span>նախորդ {days} օրվա համեմատ</span>

@@ -1,5 +1,5 @@
 export default `
-.ad{background:#e8e3df40;min-height:100vh;color:var(--d);font-size:14px;font-variant-numeric:tabular-nums}
+.ad{background:#e2e8f040;min-height:100vh;color:var(--d);font-size:14px;font-variant-numeric:tabular-nums}
 .ad-wrap{width:min(1240px,93%);margin:auto}
 .ad-top{background:white;border-bottom:1px solid var(--e)}
 .ad-top .ad-wrap,.ad-brand,.ad-tabs,.ad-intro,.ad-dates small,.ad-rank-head,.ad-group,.ad-legend,.ad-legend span,.ad-kpis button>span{display:flex;align-items:center;gap:12px}
@@ -56,7 +56,7 @@ export default `
 .ad-scroll{overflow:auto}
 .ad table{border-collapse:collapse;width:100%;font-size:13px;text-align:right;white-space:nowrap}
 .ad th,.ad td{padding:10px 16px;border-top:1px solid var(--e)}
-.ad th{background:#e8e3df54;padding-block:2px;text-align:right}
+.ad th{background:#e2e8f054;padding-block:2px;text-align:right}
 .ad th:first-child,.ad td:first-child{text-align:left;padding-left:22px}
 .ad th svg,.ad td svg{width:15px;height:15px}
 .ad th button{font-size:12px;gap:6px}
@@ -64,19 +64,19 @@ export default `
 .ad td a{font-weight:bold;text-align:left;gap:12px}
 .ad td img{width:55px;height:42px;border-radius:8px}
 .ad td small{display:block;font-weight:400;margin-top:2px}
-.ad tbody tr:hover{background:#e8e3df40}
+.ad tbody tr:hover{background:#e2e8f040}
 .ad-note{padding:12px 0 38px;line-height:1.8}
-.ad-panel,.ad-kpis button{box-shadow:0 4px 16px #37122208}
-.ad-kpis button[aria-pressed=true]{background:linear-gradient(125deg,#651c32,#481327)}
+.ad-panel,.ad-kpis button{box-shadow:0 4px 16px #1a202c08}
+.ad-kpis button[aria-pressed=true]{background:linear-gradient(125deg,#756655,#2d3748)}
 .ad-kpis button>span svg{width:19px;height:19px}
-.ad-tip{box-shadow:0 6px 20px #3214211a;font-variant-numeric:tabular-nums;line-height:1.7}
+.ad-tip{box-shadow:0 6px 20px #1a202c1a;font-variant-numeric:tabular-nums;line-height:1.7}
 .ad-chart{padding-top:6px}
-.ad-group:not(:last-child){border-bottom:1px solid #efeae6}
+.ad-group:not(:last-child){border-bottom:1px solid #edf2f7}
 .ad-scroll{max-height:65vh;scrollbar-width:thin}
-.ad thead th{position:sticky;top:0;z-index:1;background:#f6f2f0}
-.ad thead th[aria-sort=ascending],.ad thead th[aria-sort=descending]{background:#f3e5ea}
-.ad tbody tr:nth-child(even):not(:hover){background:#fcfaf9}
-.ad tbody tr:focus-within{background:#fbf1f4}
+.ad thead th{position:sticky;top:0;z-index:1;background:#f7fafc}
+.ad thead th[aria-sort=ascending],.ad thead th[aria-sort=descending]{background:#edf2f7}
+.ad tbody tr:nth-child(even):not(:hover){background:#f7fafc}
+.ad tbody tr:focus-within{background:#f7fafc}
 @media(max-width:1020px){
 .ad-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
 .ad-plots{grid-template-columns:minmax(0,1fr) 315px}

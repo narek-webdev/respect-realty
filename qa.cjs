@@ -101,6 +101,25 @@ function layoutAudit() {
     )
       record("offscreen dropdown");
   }
+  for (const pair of all(
+    ".projectDatum, .slideCaption span, .listingMeta, .footContact a, .ad-dates small",
+  )) {
+    const icon = pair.querySelector("svg");
+    if (!icon || !pair.offsetWidth) continue;
+    const box = bounds(pair),
+      svg = bounds(icon);
+    if (Math.abs(box.top + box.height / 2 - svg.top - svg.height / 2) > 1)
+      record("icon not centered " + name(pair));
+  }
+  for (const row of all(".projectPartners")) {
+    const icons = Array.from(row.querySelectorAll("svg"), bounds);
+    if (
+      icons.length === 2 &&
+      row.offsetHeight < 30 &&
+      Math.abs(icons[0].top - icons[1].top) > 1
+    )
+      record("project developer and year not aligned");
+  }
   const markets = all(".marketPair > section");
   if (document.querySelector(".homeSections")) {
     if (markets.length !== 2) record("missing home market");
