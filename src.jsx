@@ -678,7 +678,7 @@ function Home() {
           actions={(p) => <Like p={p} />}
         />
       </section>
-      <div className="wrap group">
+      <div className="wrap group homeSections">
         <RecentHome />
         <div className="shortcuts">
           <a href="#developers">
@@ -722,7 +722,7 @@ function RecentHome() {
     { recent } = useApp();
   if (!recent.length) return null;
   return (
-    <>
+    <section className="recentHome">
       <div className="row">
         <h2>{tr("Վերջերս դիտված գույքեր")}</h2>
         <a href="#recent">{tr("Տեսնել բոլորը")}</a>
@@ -730,7 +730,7 @@ function RecentHome() {
       <Grid
         items={recent.slice(0, 4).map((id) => catalog.find((p) => p.id === id))}
       />
-    </>
+    </section>
   );
 }
 function Alternatives({ f }) {

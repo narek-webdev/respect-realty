@@ -1160,11 +1160,37 @@ button.address {
 }
 
 /* Home sections share a baseline across each row, even for translated text. */
-.group:has(.offering) {
-  padding-bottom: 0;
+.newHomes,
+.homeSections {
+  --section-space: clamp(48px, 6vw, 88px);
+  --heading-space: clamp(18px, 2vw, 28px);
+}
+.newHomes {
+  padding-top: var(--section-space);
+}
+.newHomes .newHead {
+  margin-block: 0 var(--heading-space);
+}
+.homeSections,
+.marketPair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: var(--section-space);
+}
+.homeSections {
+  padding-block: var(--section-space);
+}
+.homeSections .row,
+.homeSections .railTop {
+  margin-block: 0 var(--heading-space);
+}
+.homeSections > .voices,
+.homeSections > .shortcuts {
+  margin: 0;
+  padding-top: 0;
+  border-top: 0;
 }
 .offering {
-  margin-top: clamp(32px, 5vw, 70px);
   padding: clamp(30px, 4vw, 60px) 0;
   background: #f0ebe3;
   box-shadow: 0 0 0 100vmax #f0ebe3;
@@ -1177,8 +1203,7 @@ button.address {
   margin: 0 0 30px;
   text-wrap: balance;
 }
-.serviceGrid,
-.marketPair {
+.serviceGrid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 16px;
@@ -1264,25 +1289,17 @@ button.address {
   font-size: 0.94rem;
   min-height: 44px;
 }
-.marketPair {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 24px;
-}
 .marketPair .row {
-  margin: 0;
   gap: 10px;
   flex-wrap: wrap;
 }
-.marketPair section {
-  display: grid;
-  gap: 16px;
-  grid-template-rows: auto 1fr;
-}
-.marketPair {
-  margin-top: 36px;
+.marketPair .grid {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(16px, 1.6vw, 24px);
 }
 .marketPair .thumb img {
-  aspect-ratio: 1.85;
+  aspect-ratio: 1.5;
+  object-fit: cover;
 }
 .marketPair .row h2 {
   font-size: clamp(1.2rem, 2.1vw, 1.75rem);
@@ -1294,10 +1311,6 @@ button.address {
 @supports (grid-template-rows: subgrid) {
   .serviceGrid article {
     grid-row: span 4;
-    grid-template-rows: subgrid;
-  }
-  .marketPair section {
-    grid-row: span 2;
     grid-template-rows: subgrid;
   }
   .grid:not(.group .grid) article:not(.ucard) {
@@ -1447,17 +1460,6 @@ header .tools .primary {
   }
 }
 @media (max-width: 820px) {
-  .marketPair .row {
-    display: grid;
-    gap: 3px;
-    justify-content: start;
-  }
-  .marketPair .row a {
-    justify-self: start;
-  }
-  .marketPair .thumb img {
-    aspect-ratio: 1.4;
-  }
   .foot {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -1472,15 +1474,6 @@ header .tools .primary {
   }
 }
 @media (max-width: 650px) {
-  .marketPair {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 12px;
-  }
-  .marketPair .row {
-    display: flex;
-    justify-content: space-between;
-    gap: 6px;
-  }
   .marketPair .row h2 {
     font-size: 1.2rem;
   }
@@ -1661,23 +1654,12 @@ header .tools .primary {
   display: block;
   line-height: 1.6;
 }
-.marketPair section {
-  display: block;
-  min-width: 0;
-  grid-row: auto;
-}
-.marketPair .row {
-  margin-bottom: 14px;
-}
-.marketPair .grid {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-}
 @media (max-width: 1100px) {
   .requestLayout fieldset {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .marketPair {
-    grid-template-columns: minmax(0, 1fr);
+  .marketPair .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 @media (max-width: 820px) {
@@ -1689,11 +1671,8 @@ header .tools .primary {
   }
 }
 @media (max-width: 550px) {
-  .requestLayout fieldset,
-  .marketPair .grid {
-    grid-template-columns: minmax(0, 1fr);
-  }
   .requestLayout fieldset {
+    grid-template-columns: minmax(0, 1fr);
     padding: 18px;
   }
   .requestLayout legend {

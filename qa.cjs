@@ -82,6 +82,21 @@ function layoutAudit() {
     document.querySelector("main").scrollWidth > innerWidth + 1
   )
     record("horizontal overflow");
+  const markets = all(".marketPair > section");
+  if (document.querySelector(".homeSections")) {
+    if (markets.length !== 2) record("missing home market");
+    else {
+      const [sale, rent] = Array.from(markets, bounds);
+      if (rent.top - sale.bottom < 47)
+        record("home markets must stack with spacing");
+      if (
+        Math.abs(
+          sale.width - bounds(document.querySelector(".marketPair")).width,
+        ) > 1
+      )
+        record("home market narrower than container");
+    }
+  }
   if (all("main h1").length !== 1) record("missing or duplicate title");
   if (document.querySelector('a[href="#compare"],.compareBtn'))
     record("obsolete action");
