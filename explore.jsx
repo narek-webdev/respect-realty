@@ -136,7 +136,7 @@ const districts = {
   "Նոր Նորք": points.gyur,
 };
 const point = (p) => points[p.project || p.id] || districts[p.place];
-export function Explorer({ items, linkTo }) {
+export function Explorer({ items, linkTo, asset }) {
   const { tr, money, lang } = useLocale();
   const host = useRef(null),
     map = useRef(null),
@@ -146,6 +146,11 @@ export function Explorer({ items, linkTo }) {
     [visible, filter] = useState(null),
     [error, fail] = useState(false);
   const idKey = items.map((p) => p.id).join(",");
+  useEffect(() => {
+    set(0);
+    filter(null);
+  }, [idKey]);
+  const selected = useRef(active);
   const fit = () => {
     filter(null);
     map.current?.fitBounds(items.map(point), {
@@ -155,6 +160,7 @@ export function Explorer({ items, linkTo }) {
   };
   useEffect(() => {
     let alive = true;
+    fail(false);
     import("leaflet")
       .then(({ default: L }) => (L.load ? L.load() : L))
       .then((L) => {
@@ -197,6 +203,10 @@ export function Explorer({ items, linkTo }) {
               }),
             }).addTo(layer);
             pins.current[i] = marker;
+            marker
+              .getElement()
+              ?.classList.toggle("chosen", i === selected.current);
+            marker.setZIndexOffset(i === selected.current ? 500 : 0);
             marker.on("click", () => {
               const bounds = L.latLngBounds(ids.map((j) => point(items[j])));
               if (
@@ -223,7 +233,7 @@ export function Explorer({ items, linkTo }) {
         instance.on("unload", () => observer.disconnect());
       })
       .catch(() => {
-        if (alive) fail(true);
+        if (alive) fail("unavailable");
       });
     return () => {
       alive = false;
@@ -233,6 +243,7 @@ export function Explorer({ items, linkTo }) {
     };
   }, [idKey, lang]);
   useEffect(() => {
+    selected.current = active;
     pins.current.forEach((pin, i) => {
       pin.getElement()?.classList.toggle("chosen", i === active);
       pin.setZIndexOffset(i === active ? 500 : 0);
@@ -253,7 +264,7 @@ export function Explorer({ items, linkTo }) {
           "Դիրքերը մոտավոր են։ Որոշ գույքերի համար նշված է փողոցը կամ շրջանը։",
         )}
       </p>
-      <div className="mapSplit">
+      <div className="mapSplit" data-unavailable={error === "unavailable"}>
         <div>
           <div
             className="geo"
@@ -286,12 +297,20 @@ export function Explorer({ items, linkTo }) {
                     map.current?.setView(point(p), p.type ? 13 : 15);
                   }}
                 >
-                  <b>{i + 1}</b>
+                  <span className="mapThumb">
+                    <img
+                      loading="lazy"
+                      src={asset(p.cardImage || p.img)}
+                      alt=""
+                    />
+                    <b>{i + 1}</b>
+                  </span>
                   <span>
                     {tr(p.title)}
                     <small>
-                      {tr(p.address)} {p.price ? money(p.price, p.type) : ""}
+                      {tr(p.place)}, {tr(p.address)}
                     </small>
+                    {p.price && <strong>{money(p.price, p.type)}</strong>}
                   </span>
                 </button>
                 <div>

@@ -66,6 +66,17 @@ export default `
 .ad td small{display:block;font-weight:400;margin-top:2px}
 .ad tbody tr:hover{background:#e8e3df40}
 .ad-note{padding:12px 0 38px;line-height:1.8}
+.ad-panel,.ad-kpis button{box-shadow:0 4px 16px #37122208}
+.ad-kpis button[aria-pressed=true]{background:linear-gradient(125deg,#651c32,#481327)}
+.ad-kpis button>span svg{width:19px;height:19px}
+.ad-tip{box-shadow:0 6px 20px #3214211a;font-variant-numeric:tabular-nums;line-height:1.7}
+.ad-chart{padding-top:6px}
+.ad-group:not(:last-child){border-bottom:1px solid #efeae6}
+.ad-scroll{max-height:65vh;scrollbar-width:thin}
+.ad thead th{position:sticky;top:0;z-index:1;background:#f6f2f0}
+.ad thead th[aria-sort=ascending],.ad thead th[aria-sort=descending]{background:#f3e5ea}
+.ad tbody tr:nth-child(even):not(:hover){background:#fcfaf9}
+.ad tbody tr:focus-within{background:#fbf1f4}
 @media(max-width:1020px){
 .ad-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
 .ad-plots{grid-template-columns:minmax(0,1fr) 315px}

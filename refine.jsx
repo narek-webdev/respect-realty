@@ -94,6 +94,7 @@ export function Picker({ field, value, change, quick = false }) {
       {!quick && <span>{name}</span>}
       <button
         className="pickTrigger"
+        data-filled={!!value}
         aria-expanded={open}
         aria-controls={open ? id : undefined}
         aria-label={name + " · " + summary}
@@ -372,6 +373,7 @@ function Playback({ running, run }) {
   );
 }
 export function ProjectSlider({ slides, actions }) {
+  const { tr } = useLocale();
   const [running] = usePlayback();
   const ref = useRef(null),
     hold = useRef(0),
@@ -451,7 +453,13 @@ export function ProjectSlider({ slides, actions }) {
             <article key={copy + p.id} aria-hidden={copy ? true : undefined}>
               <a href={href} tabIndex={copy ? -1 : undefined}>
                 <img loading="lazy" src={src} alt="" />
-                <h3>{title}</h3>
+                <div className="slideCaption">
+                  <h3>{title}</h3>
+                  <span>
+                    <MapPin aria-hidden="true" />
+                    {tr(p.place)}
+                  </span>
+                </div>
               </a>
               {React.cloneElement(actions(p), { duplicate: !!copy })}
             </article>

@@ -410,6 +410,17 @@ assert.ok(renovation.includes("Նորոգման կարևորագույն սկզ�
 assert.equal((renovation.match(/class="renoDot"/g) || []).length, 4);
 assert.ok(!html("#home").includes("#compare"));
 assert.ok(html("#home").includes("projectStrip"));
+assert.ok(html("#home").includes('class="slideCaption"'));
+assert.ok(html("#list?type=1&rooms=2").includes('data-active="true"'));
+assert.ok(html("#item/s101").includes('class="listingFacts detailFacts"'));
+for (const type of [0, 1, 2]) {
+  const view = html("#map?type=" + type);
+  assert.equal(
+    (view.match(/class="mapThumb"/g) || []).length,
+    data.filter((p) => p.type === type).length,
+  );
+  assert.ok(!view.includes("img/undefined"));
+}
 const services = html("#home")
   .split('class="serviceGrid"')[1]
   .split("</section>")[0];

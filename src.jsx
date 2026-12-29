@@ -28,6 +28,9 @@ import { createRoot } from "react-dom/client";
 import {
   Heart,
   DoorOpen,
+  CalendarDays,
+  RotateCcw,
+  Images,
   Layers,
   HousePlus,
   PaintRoller,
@@ -209,7 +212,14 @@ function RecentList() {
       {items.length ? (
         <Grid items={items} />
       ) : (
-        <p>{tr("Դեռ դիտված գույք չկա։")}</p>
+        <div className="empty">
+          <History aria-hidden="true" />
+          <p>{tr("Դեռ դիտված գույք չկա։")}</p>
+          <a className="primary" href={href(1)}>
+            {tr("Դիտել գույքերը")}
+            <ChevronRight />
+          </a>
+        </div>
       )}
     </div>
   );
@@ -311,7 +321,7 @@ function Shell({ children, current, route, market }) {
             <a href="#recent">{tr("Վերջերս դիտված գույքեր")}</a>
             <button onClick={() => open("request")}>{tr("Նոր հայտ")}</button>
           </div>
-          <div>
+          <div className="footContact">
             <b>{tr("Կապ")}</b>
             <Chat p={current} />
             <a href="tel:+37491884000">
@@ -399,6 +409,9 @@ function SearchBar({ initial = {}, compact = false, mapMode = false }) {
     fail("");
     set({ ...budgets.current[i], type: i, place: f.place || "", code: "" });
   }
+  const extraCount = Object.keys(labels).filter(
+    (k) => k !== "place" && k !== "max" && f[k],
+  ).length;
   function submit(e) {
     e.preventDefault();
     const raw = more ? draft : f;
@@ -491,16 +504,14 @@ function SearchBar({ initial = {}, compact = false, mapMode = false }) {
         <button
           type="button"
           className="extra"
+          data-active={extraCount > 0}
           onClick={() => {
             edit(f);
             show(true);
           }}
         >
           <SlidersHorizontal />
-          {tr("Ֆիլտրեր")}{" "}
-          {Object.keys(labels).filter(
-            (k) => k !== "place" && k !== "max" && f[k],
-          ).length || ""}
+          {tr("Ֆիլտրեր")} {extraCount > 0 && <strong>{extraCount}</strong>}
         </button>
         <button className="find">
           <Search />
@@ -608,13 +619,17 @@ function Card({ p }) {
         <div className="copy">
           <h3>{p.price ? money(p.price, p.type) : tr(p.title)}</h3>
           <div>
-            <MapPin />
+            <MapPin aria-hidden="true" />
             {tr(p.place)}
           </div>
-
           <small>
-            {developers.find((d) => d.id === p.developer)?.title}{" "}
-            {p.year && " · " + p.year}
+            <Building2 aria-hidden="true" />{" "}
+            {developers.find((d) => d.id === p.developer)?.title}
+            {p.year && (
+              <span className="completionYear">
+                <CalendarDays aria-hidden="true" /> {p.year}
+              </span>
+            )}
             {p.id === "opus" && (
               <>
                 <br />
@@ -964,6 +979,7 @@ function List({ f, favorites, mapMode }) {
                 className="clearFilters"
                 href={dest(type, f.view ? { view: f.view } : {})}
               >
+                <RotateCcw aria-hidden="true" />
                 {tr("Մաքրել")}
               </a>
             )}
@@ -1012,13 +1028,18 @@ function List({ f, favorites, mapMode }) {
               : ""}
           </p>
           {mapMode ? (
-            <Explorer items={items} linkTo={linkTo} />
+            <Explorer items={items} linkTo={linkTo} asset={asset} />
           ) : (
             <Grid items={items} />
           )}
         </>
       ) : (
         <div className="empty">
+          {favorites ? (
+            <Heart aria-hidden="true" />
+          ) : (
+            <Search aria-hidden="true" />
+          )}
           <h2>
             {favorites
               ? tr("Դեռ գույք չեք պահպանել")
@@ -1057,6 +1078,18 @@ function Detail({ p }) {
     [full, view] = state(false),
     dev = developers.find((d) => d.id === p.developer);
   const turn = (n) => set((v) => (v + n + p.pics.length) % p.pics.length);
+  const thumbs = useRef(null);
+  effect(() => {
+    const strip = thumbs.current,
+      selected = strip?.children[i];
+    if (!selected) return;
+    const delta =
+      selected.getBoundingClientRect().left -
+      strip.getBoundingClientRect().left;
+    if (delta < 0 || delta + selected.offsetWidth > strip.clientWidth)
+      strip.scrollLeft +=
+        delta - (strip.clientWidth - selected.offsetWidth) / 2;
+  }, [i]);
   const title = tr(p.title) + " · " + tr(p.place);
   const gallery = (
     <div
@@ -1078,7 +1111,8 @@ function Detail({ p }) {
           <button aria-label={tr("Հաջորդ")} onClick={() => turn(1)}>
             <ChevronRight />
           </button>
-          <span>
+          <span aria-live="polite">
+            <Images aria-hidden="true" />
             {i + 1} / {p.pics.length}
           </span>
         </>
@@ -1100,7 +1134,7 @@ function Detail({ p }) {
         <div>
           {gallery}
           {p.pics.length > 1 && (
-            <div className="mini">
+            <div className="mini" ref={thumbs}>
               {p.pics.map((pic, n) => (
                 <button
                   aria-label={tr("Նկար") + " " + (n + 1)}
@@ -1128,18 +1162,34 @@ function Detail({ p }) {
           </button>
           {p.price ? (
             <>
-              <h2>{money(p.price, p.type)}</h2>
-              <p>
-                {tr(p.kind)} · {p.rooms} {tr("սենյակ ·")} {p.area} {tr("մ² ·")}{" "}
-                {p.type === 1
-                  ? money(p.price / p.area, p.type) + "/" + tr("մ²")
-                  : tr("Վճարման ժամկետը ճշտել")}
-              </p>
+              <div className="detailPrice">
+                <h2>{money(p.price, p.type)}</h2>
+                <small>
+                  {tr(p.kind)} ·{" "}
+                  {p.type === 1
+                    ? money(p.price / p.area, p.type) + "/" + tr("մ²")
+                    : tr("Վճարման ժամկետը ճշտել")}
+                </small>
+              </div>
+              <div className="listingFacts detailFacts">
+                <span>
+                  <DoorOpen aria-hidden="true" />
+                  {p.rooms} {tr("սենյակ")}
+                </span>
+                <span>
+                  <Maximize aria-hidden="true" />
+                  {p.area} {tr("մ²")}
+                </span>
+                <span>
+                  <Layers aria-hidden="true" />
+                  {p.floor ?? "—"} {tr("հարկ")}
+                </span>
+              </div>
               <dl className="facts">
                 {[
                   ["Շինության տիպ", tr(p.building)],
-                  ["Հարկ", p.floor || tr("Ճշտել")],
                   ["Սանհանգույցներ", p.baths || tr("Ճշտել")],
+
                   ["Նորակառույց", tr(p.fresh)],
                   ["Շենքի հարկերի քանակ", p.floors || tr("Ճշտել")],
                   ["Պատշգամբ", tr("Ճշտել")],
@@ -2207,7 +2257,7 @@ function App() {
             ) : pages[route] && Object.hasOwn(pages, route) ? (
               <Service route={route} />
             ) : route === "item" && p && !p.code ? (
-              <Detail p={p} />
+              <Detail key={p.id} p={p} />
             ) : route === "calc" &&
               (!id || p?.code || p?.type === 1 || id === "opus") ? (
               <Calc

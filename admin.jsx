@@ -114,11 +114,14 @@ function Trend({ current, previous, metric }) {
                 const d = payload?.[0]?.payload;
                 return active && d ? (
                   <div className="ad-tip">
-                    <b>
+                    <b>Ընտրված շրջան</b>
+                    <div>
                       {d.date} · {fmt(d.now)}
-                    </b>
-                    <br />
-                    {d.old} · {fmt(d.before)}
+                    </div>
+                    <b>Նախորդ շրջան</b>
+                    <div>
+                      {d.old} · {fmt(d.before)}
+                    </div>
                   </div>
                 ) : null;
               }}
@@ -140,6 +143,7 @@ function Trend({ current, previous, metric }) {
               fill="url(#ad-shade)"
               stroke={palette[0]}
               strokeWidth={2.6}
+              activeDot={{ r: 5, stroke: "white", strokeWidth: 2 }}
               isAnimationActive={false}
             />
           </AreaChart>

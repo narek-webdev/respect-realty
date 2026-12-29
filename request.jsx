@@ -1,3 +1,4 @@
+import { CircleCheck, RotateCcw, Phone, Mail } from "lucide-react";
 import { Choice } from "./Choice.jsx";
 import React, { useState } from "react";
 import { choices, regions } from "./catalog.js";
@@ -11,6 +12,10 @@ export function RequestPage({ property: p, renovation, back }) {
   );
   const [issue, fail] = useState(""),
     [done, finish] = useState(false);
+  const status = React.useRef(null);
+  React.useEffect(() => {
+    if (done) status.current?.focus();
+  }, [done]);
   const options = (list) =>
     list.map((x) => (
       <option key={x} value={x}>
@@ -67,8 +72,21 @@ export function RequestPage({ property: p, renovation, back }) {
       <h1>{tr("Նոր հայտ")}</h1>
       <div className="requestLayout">
         {done ? (
-          <div role="status">
+          <div role="status" className="requestDone" ref={status} tabIndex={-1}>
+            <CircleCheck aria-hidden="true" />
             <h2>{tr("Փորձնական ձևը լրացված է։ Տվյալներ չեն ուղարկվել։")}</h2>
+            <button
+              className="primary"
+              onClick={() => {
+                finish(false);
+                setOffer(false);
+                change(p?.place === "Դիլիջան" ? "Տավուշ" : p ? "Երևան" : "");
+                fail("");
+              }}
+            >
+              <RotateCcw />
+              {tr("Նոր հայտ")}
+            </button>
             <a className="wine" href="#home">
               {tr("Գլխավոր")}
             </a>
@@ -243,8 +261,12 @@ export function RequestPage({ property: p, renovation, back }) {
             </>
           )}
           <h2>{tr("Կապ")}</h2>
-          <a href="tel:+37491884000">+374 91 884000</a>
+          <a href="tel:+37491884000">
+            <Phone />
+            +374 91 884000
+          </a>
           <a href="mailto:respectrealtygroup@gmail.com">
+            <Mail />
             respectrealtygroup@gmail.com
           </a>
           <a href="#submit-property">{tr("Սեփականատիրոջ հայտ")} →</a>
