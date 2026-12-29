@@ -49,7 +49,7 @@ export default `
 .ad-ranking{padding:0;overflow:hidden}
 .ad-rank-head{padding:18px 22px;flex-wrap:wrap}
 .ad-rank-head h2{margin-right:auto}
-.ad-rank-head select,.ad-export{border:1px solid var(--e);border-radius:24px;min-height:40px;padding:0 14px;cursor:pointer;font-size:13px}
+.ad-export{border:1px solid var(--e);border-radius:24px;min-height:40px;padding:0 14px;cursor:pointer;font-size:13px}
 .ad-export:hover{background:var(--d);color:white}
 .ad-rank-head label{display:flex;align-items:center;gap:8px;font-size:13px}
 .ad-rank-head input{width:17px;height:17px;accent-color:var(--w);margin:0}
@@ -89,7 +89,7 @@ export default `
 .ad .brand{width:62px}
 .ad-panel:not(.ad-ranking),.ad-rank-head{padding:16px}
 .ad-rank-head h2{width:100%}
-.ad-rank-head select{max-width:100%}
+
 .ad th,.ad td{padding-inline:9px}
 .ad-chart{height:200px}
 .ad-legend{font-size:11px}
@@ -103,7 +103,7 @@ export default `
 .ad-tabs button{font-size:12px;gap:5px}
 .ad-intro p,.ad-note{font-size:12px}
 .ad-rank-head{gap:8px}
-.ad-rank-head select,.ad-export{font-size:12px;padding:0 9px}
+.ad-export{font-size:12px;padding:0 9px}
 .ad td a{white-space:normal;min-width:145px;gap:6px}
 .ad td img{width:38px;height:35px}
 .ad td svg{display:none}

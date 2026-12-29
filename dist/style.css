@@ -1505,74 +1505,6 @@ a.wine,
   }
 }
 
-/* Header preferences */
-.preferences,
-.preferences label {
-  display: flex;
-  align-items: center;
-}
-.preferences {
-  border: 1px solid var(--e);
-  border-radius: 22px;
-  background: white;
-  padding: 0 3px;
-  font-size: 0.82rem;
-  font-weight: 600;
-}
-.preferences label {
-  font-size: inherit;
-  position: relative;
-  height: 40px;
-  gap: 3px;
-  padding: 0 8px;
-}
-.preferences select {
-  padding: 0;
-  border: 0;
-  margin: 0;
-  height: 100%;
-  font: inherit;
-  appearance: none;
-  cursor: pointer;
-  font-weight: inherit;
-  width: 23px;
-}
-.preferences label + label::before {
-  content: "";
-  height: 16px;
-  border-left: 1px solid var(--e);
-  margin-right: 5px;
-}
-.preferences label + label select {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  opacity: 0;
-}
-.preferences label:first-child select {
-  padding-right: 17px;
-  width: 40px;
-}
-.preferences svg {
-  width: 14px;
-  height: 14px;
-  pointer-events: none;
-}
-.preferences label:first-child svg {
-  position: absolute;
-  right: 8px;
-}
-.preferences label:focus-within {
-  outline: 2px solid var(--w);
-  border-radius: 20px;
-}
-.preferences select:focus {
-  outline: none;
-}
-.preferences label:hover {
-  color: var(--w);
-}
 .fxNote {
   display: block;
   margin: 12px 0;
@@ -1623,15 +1555,6 @@ header .tools {
   header .fav {
     min-width: 32px;
   }
-  .preferences {
-    font-size: 0.77rem;
-  }
-  .preferences label {
-    padding: 0 5px;
-  }
-  .preferences label:first-child svg {
-    right: 5px;
-  }
   .methods button,
   .wrap h1,
   .wrap h2,
@@ -1648,16 +1571,6 @@ header .tools {
   }
   header .tools > button:last-child {
     width: 30px;
-  }
-  .preferences label {
-    padding: 0 3px;
-  }
-  .preferences label:first-child select {
-    width: 34px;
-    padding-right: 12px;
-  }
-  .preferences label:first-child svg {
-    right: 1px;
   }
 }
 

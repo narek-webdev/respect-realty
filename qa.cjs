@@ -82,6 +82,25 @@ function layoutAudit() {
     document.querySelector("main").scrollWidth > innerWidth + 1
   )
     record("horizontal overflow");
+  if (all("select").length) record("native dropdown remains");
+  for (const trigger of all(".preferences .rrChoice")) {
+    const center = bounds(trigger).top + bounds(trigger).height / 2;
+    for (const child of trigger.children) {
+      const r = bounds(child);
+      if (r.width && Math.abs(r.top + r.height / 2 - center) > 1)
+        record("header choice not centered");
+    }
+  }
+  for (const popup of all(".rrMenu")) {
+    const r = bounds(popup);
+    if (
+      r.left < 0 ||
+      r.top < 0 ||
+      r.right > innerWidth + 1 ||
+      r.bottom > innerHeight + 1
+    )
+      record("offscreen dropdown");
+  }
   const markets = all(".marketPair > section");
   if (document.querySelector(".homeSections")) {
     if (markets.length !== 2) record("missing home market");
@@ -141,7 +160,7 @@ function layoutAudit() {
   for (const [selector, parts] of [
     [".serviceGrid article", ["svg", "h3", "p", "a"]],
     [".marketPair section", [".thumb", ".copy h3"]],
-    [".fields label", ["input,select"]],
+    [".fields label", ["input:not([type=hidden]),.rrChoice"]],
     [".ranges label", ["input"]],
     [".page .grid>article:not(.ucard)", [".thumb", "h3", ".copy div"]],
   ]) {
@@ -187,7 +206,8 @@ async function check(engine) {
     };
     for (const lang of engine === chromium ? ["en", "ru", "hy"] : ["hy"]) {
       await page.goto(url + "#home");
-      await page.locator(".preferences select").first().selectOption(lang);
+      await page.locator('.preferences [data-field="language"]').click();
+      await page.locator('.rrMenu [data-value="' + lang + '"]').click();
       await page.waitForFunction(
         (l) => document.documentElement.lang === l,
         lang,
@@ -234,6 +254,16 @@ async function check(engine) {
           height: width === 651 ? 375 : 795,
         });
         await checkPage(lang + " " + width + " breakpoint");
+        for (const kind of ["language", "currency"]) {
+          const button = page.locator(
+            '.preferences [data-field="' + kind + '"]',
+          );
+          await button.click();
+          await page.locator(".rrMenu").waitFor();
+          await checkPage(lang + " " + width + " " + kind);
+          await button.press("Escape");
+          await page.locator(".rrMenu").waitFor({ state: "hidden" });
+        }
         for (const selector of [
           ".tools>button:last-child",
           ".searchbox .extra",
@@ -248,11 +278,15 @@ async function check(engine) {
         await page.locator(".tools .primary").click();
         await page.waitForURL(url + "#request");
         await page
-          .locator('.requestLayout form select[name="intent"]')
+          .locator('.requestLayout form [data-field="intent"]')
           .waitFor();
         if (await page.locator("dialog[open]").count())
           throw Error("Unexpected dialog on #request");
         await checkPage(lang + " " + width + " #request");
+        await page.locator('.requestLayout [data-field="region"]').click();
+        await page.locator(".rrMenu").waitFor();
+        await checkPage(lang + " " + width + " region");
+        await page.keyboard.press("Escape");
         await page.locator(".requestPage .back").click();
         await page.waitForURL(url + "#home");
         await page.locator(".searchbox .extra").waitFor();

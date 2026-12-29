@@ -67,6 +67,22 @@ export function Picker({ field, value, change, quick = false }) {
         if (e.relatedTarget && !root.current.contains(e.relatedTarget)) close();
       }}
       onKeyDown={(e) => {
+        if (open && ["ArrowDown", "ArrowUp"].includes(e.key)) {
+          e.preventDefault();
+          const options = Array.from(
+            root.current.querySelectorAll(".pickOptions button"),
+          );
+          const pos = options.indexOf(e.target);
+          const next =
+            e.key === "ArrowDown"
+              ? pos + 1
+              : pos < 0
+                ? options.length - 1
+                : pos - 1;
+          if (next < 0)
+            (root.current.querySelector("input") || trigger.current).focus();
+          else options[Math.min(next, options.length - 1)]?.focus();
+        }
         if (open && e.key === "Escape") {
           e.preventDefault();
           e.stopPropagation();

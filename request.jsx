@@ -1,3 +1,4 @@
+import { Choice } from "./Choice.jsx";
 import React, { useState } from "react";
 import { choices, regions } from "./catalog.js";
 import { useLocale } from "./locale.jsx";
@@ -52,7 +53,7 @@ export function RequestPage({ property: p, renovation, back }) {
     <label>
       {tr(label)}
       {required ? " *" : ""}
-      {React.cloneElement(control, { name, required })}
+      {React.cloneElement(control, { name, required, "aria-label": tr(label) })}
       {issue === name && (
         <small id="req-error" role="alert">
           {tr(message)}
@@ -87,31 +88,31 @@ export function RequestPage({ property: p, renovation, back }) {
               {field(
                 "intent",
                 "Հայտի տեսակ",
-                <select
+                <Choice
                   value={offer ? "offer" : "seek"}
-                  onChange={(e) => setOffer(e.target.value === "offer")}
+                  onChange={(e) => setOffer(e === "offer")}
                 >
                   <option value="seek">{tr("Փնտրում եմ")}</option>
                   <option value="offer">{tr("Առաջարկում եմ")}</option>
-                </select>,
+                </Choice>,
                 true,
               )}
               {field(
                 "deal",
                 "Գործարք",
-                <select
+                <Choice
                   defaultValue={p?.type === 2 ? "Վարձակալություն" : "Վաճառք"}
                 >
                   {options(["Վաճառք", "Վարձակալություն"])}
-                </select>,
+                </Choice>,
                 true,
               )}
               {field(
                 "kind",
                 "Գույքի տեսակ",
-                <select defaultValue={p?.kind || "Բնակարան"}>
+                <Choice defaultValue={p?.kind || "Բնակարան"}>
                   {options(choices.kind)}
-                </select>,
+                </Choice>,
                 true,
               )}
             </fieldset>
@@ -144,15 +145,15 @@ export function RequestPage({ property: p, renovation, back }) {
               {field(
                 "region",
                 "Մարզ",
-                <select value={region} onChange={(e) => change(e.target.value)}>
+                <Choice value={region} onChange={change}>
                   {empty}
                   {options(Object.keys(regions))}
-                </select>,
+                </Choice>,
               )}
               {field(
                 "district",
                 "Համայնք",
-                <select
+                <Choice
                   key={region}
                   disabled={!region}
                   defaultValue={
@@ -161,15 +162,15 @@ export function RequestPage({ property: p, renovation, back }) {
                 >
                   {empty}
                   {options(regions[region] || [])}
-                </select>,
+                </Choice>,
               )}
               {field(
                 "finish",
                 "Վերանորոգում",
-                <select>
+                <Choice>
                   {empty}
                   {options(choices.condition)}
-                </select>,
+                </Choice>,
               )}
               {field(
                 "rooms",

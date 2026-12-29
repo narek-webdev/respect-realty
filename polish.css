@@ -50,8 +50,7 @@ dialog[open] {
     scroll-behavior: auto !important;
   }
 }
-html:not(.keyNav) :is(input, textarea, select, .pickTrigger):focus,
-html:not(.keyNav) .preferences label:focus-within {
+html:not(.keyNav) :is(input, textarea, .pickTrigger):focus {
   outline: none;
 }
 html:not(.keyNav)
@@ -426,15 +425,6 @@ button.address {
   font-weight: bold;
   text-align: right;
   margin: 0;
-}
-.owner select,
-.ad-rank-head select {
-  background-color: white;
-  color: var(--d);
-  border: 1px solid var(--e);
-  border-radius: 11px;
-  cursor: pointer;
-  padding-right: 28px;
 }
 @media (max-width: 1100px) {
   .rail {
@@ -1600,8 +1590,8 @@ header .tools .primary {
   min-width: 0;
   align-content: start;
 }
-.requestLayout :is(input, select, textarea),
-.catalogOrder select {
+.requestLayout :is(input, textarea) {
+  margin: 0;
   font: inherit;
   font-weight: 400;
   background: #fff;
@@ -1647,9 +1637,7 @@ header .tools .primary {
   flex-wrap: wrap;
   margin: 20px 0 12px;
 }
-.catalogOrder select {
-  width: auto;
-}
+
 .copy small {
   display: block;
   line-height: 1.6;
@@ -1713,4 +1701,482 @@ header .tools .primary {
 }
 .exampleStock strong {
   color: var(--w);
+}
+/* Shared selectors and keyboard focus */
+.rrChoice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  min-width: 0;
+  min-height: 46px;
+  padding: 10px 13px;
+  background: #fff;
+  border: 1px solid #dcd5d1;
+  border-radius: 11px;
+  text-align: left;
+  color: #382c29;
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 1.4;
+  transition:
+    background 0.16s,
+    border-color 0.16s,
+    box-shadow 0.16s;
+}
+.rrChoice:disabled {
+  color: #766e68;
+  background: #f6f4f2;
+  cursor: not-allowed;
+}
+.rrChoice:not(:disabled):hover {
+  border-color: #af978a;
+}
+.rrChoice[aria-expanded="true"],
+.picker:not(.loc) .pickTrigger[aria-expanded="true"],
+.picker.loc:has(.pickList) {
+  border-color: #885363;
+  box-shadow: 0 0 0 3px #651c320e;
+}
+.rrChoice:focus-visible,
+.pickTrigger:focus-visible {
+  outline: 2px solid var(--w);
+  outline-offset: 3px;
+}
+.rrChoice > .lucide-chevron-down,
+.pickTrigger svg:last-child {
+  width: 17px;
+  height: 17px;
+  stroke-width: 2;
+  display: block;
+  color: #755f54;
+  transition: transform 0.18s;
+}
+.rrChoice[aria-expanded="true"] > .lucide-chevron-down {
+  transform: rotate(180deg);
+  color: var(--w);
+}
+.rrValue {
+  display: block;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.rrFlag {
+  display: block;
+  width: 21px;
+  height: 14px;
+  border-radius: 3px;
+  outline: 1px solid #371b2417;
+  outline-offset: -1px;
+  flex: none;
+}
+.rrMenu,
+.pickList {
+  border: 1px solid #e8e0db;
+  border-radius: 15px;
+  background: #fff;
+  box-shadow:
+    0 14px 38px #40232a1a,
+    0 3px 8px #40232a0b;
+  padding: 6px;
+}
+.rrMenu {
+  position: fixed;
+  z-index: 2500;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #ccbbb1 transparent;
+  animation: rrOpen 0.14s ease-out;
+}
+@keyframes rrOpen {
+  from {
+    opacity: 0;
+    transform: scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+.rrMenu [role="option"],
+.pickOptions button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  min-height: 43px;
+  padding: 10px 12px;
+  border-radius: 9px;
+  font-size: 14px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+  text-align: left;
+  color: var(--d);
+}
+.rrMenu [role="option"] {
+  justify-content: flex-start;
+}
+.rrMenu .rrCurrent,
+.rrMenu [role="option"]:hover,
+.pickOptions button:hover {
+  background: #f7f4f1;
+}
+.rrMenu [aria-selected="true"],
+.pickOptions button[aria-pressed="true"] {
+  background: #f8eef1;
+  color: var(--w);
+  font-weight: 600;
+}
+.keyNav .rrMenu .rrCurrent {
+  outline: 2px solid #884459;
+  outline-offset: -2px;
+}
+.rrMenu .lucide-check,
+.pickOptions .lucide-check {
+  margin-left: auto;
+  color: var(--w);
+  width: 17px;
+  height: 17px;
+  stroke-width: 2.5;
+}
+.rrSign {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 30px;
+  font-size: 14px;
+  font-weight: 600;
+  background: #f3ede6;
+  color: #6e5142;
+  border-radius: 8px;
+}
+.owner .rrChoice {
+  margin: auto 0 0;
+  min-height: 52px;
+  font-size: 16px;
+}
+.catalogOrder .rrChoice {
+  width: min(100%, 295px);
+}
+.ad-rank-head .rrChoice {
+  width: min(100%, 235px);
+  font-size: 14px;
+}
+.requestLayout aside a {
+  justify-content: flex-start;
+}
+.requestLayout fieldset {
+  align-items: end;
+}
+.requestLayout label:has([role="alert"]) {
+  align-self: start;
+}
+.requestLayout :is(input, textarea) {
+  line-height: 1.4;
+  font-size: 15px;
+}
+.requestLayout input[type="hidden"] {
+  display: none;
+}
+.requestLayout label:focus-within,
+.owner label:focus-within {
+  color: var(--w);
+}
+.pickEnd {
+  padding: 5px 8px 0;
+}
+.pickEnd button {
+  font-size: 14px;
+  padding: 0 8px;
+  min-height: 40px;
+  border-radius: 9px;
+}
+.pickEnd button:last-child {
+  background: var(--w);
+  color: #fff;
+  padding: 0 14px;
+}
+.pickSearch {
+  margin-bottom: 4px;
+}
+.pickSearch input {
+  font-size: 16px;
+}
+.pickOptions .regionTitle {
+  font-size: 13px;
+  background: #f6f3ef;
+  border: 0;
+  margin: 3px 0;
+}
+.pickOptions .regionTitle[aria-pressed="true"] {
+  background: #f8eef1;
+}
+.pickOptions .regionTitle:first-child {
+  margin-top: 0;
+}
+.pickOptions button:focus-visible {
+  outline: 2px solid var(--w);
+}
+.filterGrid .picker .pickList {
+  margin-top: 6px;
+}
+.filterGrid .picker,
+.filterGrid label {
+  min-width: 0;
+}
+.preferences {
+  display: flex;
+  align-items: center;
+  flex: none;
+  padding: 2px;
+  border: 1px solid var(--e);
+  background: #fff;
+  border-radius: 24px;
+}
+.preferences::before {
+  content: "";
+  order: 1;
+  width: 1px;
+  height: 18px;
+  background: var(--e);
+}
+.preferences .rrChoice {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  min-height: 38px;
+  width: auto;
+  white-space: nowrap;
+  padding: 0 10px;
+  border: 0;
+  font-size: 13px;
+  font-weight: 650;
+  line-height: 1;
+  border-radius: 21px;
+}
+.preferences .rrValue {
+  line-height: 16px;
+  text-align: center;
+}
+.preferences .rrChoice[data-field="currency"] {
+  order: 2;
+  min-width: 75px;
+}
+.preferences .rrChoice[data-field="language"] {
+  min-width: 89px;
+}
+.preferences .rrChoice .lucide-chevron-down {
+  width: 14px;
+  height: 14px;
+  color: inherit;
+}
+.preferences .rrChoice:hover,
+.preferences .rrChoice[aria-expanded="true"] {
+  color: var(--w);
+  background: #f8f1f3;
+  box-shadow: none;
+}
+header .tools > button:last-child,
+header .fav {
+  border-radius: 50%;
+  width: 42px;
+  height: 42px;
+  min-height: 42px;
+}
+header .tools > button:last-child:hover,
+header .fav:hover {
+  background: #f7f3ef;
+}
+header nav a {
+  font-size: clamp(14px, 1.12vw, 16px);
+  white-space: nowrap;
+}
+header nav a[aria-current="page"] {
+  color: var(--w);
+  text-decoration: underline;
+  text-underline-offset: 8px;
+  text-decoration-thickness: 2px;
+}
+@media (min-width: 1101px) and (max-width: 1399px) {
+  header .call span {
+    display: none;
+  }
+  header .call {
+    width: 44px;
+    padding: 0;
+  }
+  header nav {
+    gap: 15px;
+  }
+  header .tools {
+    gap: 8px;
+  }
+}
+@media (min-width: 651px) and (max-width: 850px) {
+  header .call {
+    display: none;
+  }
+  header .tools {
+    gap: 8px;
+  }
+}
+@media (max-width: 650px) {
+  header .tools .primary span {
+    display: none;
+  }
+  header .tools .primary {
+    overflow: hidden;
+  }
+  header .tools {
+    gap: 4px;
+  }
+  header .fav,
+  header .tools > button:last-child {
+    width: 36px;
+    min-width: 36px;
+  }
+  .preferences .rrChoice {
+    padding: 0 6px;
+    gap: 4px;
+    font-size: 12px;
+  }
+  .preferences .rrChoice[data-field="currency"] {
+    min-width: 60px;
+  }
+  .preferences .rrChoice[data-field="language"] {
+    min-width: 72px;
+  }
+  .preferences .rrFlag {
+    width: 18px;
+    height: 12px;
+  }
+  .catalogOrder .rrChoice {
+    width: 100%;
+  }
+  .requestLayout :is(input, textarea),
+  .owner input {
+    font-size: 16px;
+  }
+}
+@media (max-width: 390px) {
+  header .bar {
+    width: calc(100% - 20px);
+    gap: 4px;
+  }
+  header .brand {
+    width: 54px;
+  }
+  header .tools {
+    gap: 2px;
+  }
+  .preferences .rrChoice {
+    padding: 0 4px;
+  }
+  header .tools > button:last-child,
+  header .fav {
+    width: 34px;
+    min-width: 34px;
+  }
+}
+@media (max-width: 340px) {
+  header .brand {
+    width: 46px;
+  }
+  .preferences .rrChoice[data-field="language"] {
+    min-width: 64px;
+  }
+  .preferences .rrChoice[data-field="currency"] {
+    min-width: 54px;
+  }
+  .preferences .rrChoice {
+    font-size: 11px;
+    gap: 3px;
+    padding: 0 3px;
+  }
+  .preferences .rrChoice .lucide-chevron-down {
+    width: 12px;
+    height: 12px;
+  }
+}
+header .fav[aria-current="page"] {
+  color: var(--w);
+  background: #f8eef1;
+}
+header .bar {
+  column-gap: clamp(6px, 1vw, 14px);
+}
+@media (min-width: 1101px) {
+  header nav {
+    gap: clamp(12px, 1.2vw, 20px);
+  }
+  header nav a {
+    font-size: 14px;
+  }
+  header .tools {
+    gap: 9px;
+  }
+  header .call {
+    font-size: 16px;
+  }
+}
+@media (min-width: 1101px) and (max-width: 1180px) {
+  header .tools .primary {
+    padding: 0 13px;
+    font-size: 14px;
+  }
+  header .tools .primary svg {
+    display: none;
+  }
+}
+@media (max-width: 650px) {
+  header .bar {
+    column-gap: 4px;
+  }
+}
+
+.owner .fields > label {
+  gap: 7px;
+}
+:is(.owner, .requestLayout) input[type="file"] {
+  padding: 6px;
+  overflow: hidden;
+  background: #faf8f6;
+  border: 1px dashed #b5a398;
+  border-radius: 11px;
+  cursor: pointer;
+  font-size: 14px;
+}
+:is(.owner, .requestLayout) input::file-selector-button {
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  border: 0;
+  border-radius: 7px;
+  background: #ede5df;
+  color: var(--w);
+  padding: 9px 12px;
+  margin-right: 10px;
+}
+:is(.owner, .requestLayout) input::file-selector-button:hover {
+  background: #e8d9d0;
+}
+:is(.owner, .requestLayout) textarea {
+  resize: vertical;
+}
+:is(.owner, .requestLayout) :is(input, textarea)[aria-invalid="true"] {
+  border-color: #a12a42;
+  background: #fff8f9;
+}
+:is(.owner, .requestLayout) :is(input, textarea, .rrChoice) {
+  scroll-margin-block: 105px;
+}
+.sold input,
+.ad-rank-head input[type="checkbox"] {
+  accent-color: var(--w);
+}
+.rrChoice[data-field="district"]:disabled {
+  opacity: 1;
 }

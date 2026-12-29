@@ -1,3 +1,4 @@
+import { Choice } from "./Choice.jsx";
 import listings from "./listings.json";
 import { RequestPage } from "./request.jsx";
 import { Chat, Dock, Explorer, Reviews, useShelf } from "./explore.jsx";
@@ -211,7 +212,14 @@ function RecentList() {
     </div>
   );
 }
-function Shell({ children, current, route }) {
+function Shell({ children, current, route, market }) {
+  const active =
+    current?.type ??
+    (["list", "map"].includes(route)
+      ? market
+      : ["plan", "developer", "developers"].includes(route)
+        ? 0
+        : null);
   const { tr } = useLocale();
   const { saved, open } = useApp();
   return (
@@ -227,14 +235,21 @@ function Shell({ children, current, route }) {
         <div className="wrap bar">
           {logo}
           <nav>
-            <a href={href(1)}>{tr("Վաճառք")}</a>
-            <a href={href(2)}>{tr("Վարձակալություն")}</a>
-            <a href={href()}>{tr("Նորակառույցներ")}</a>
+            {[1, 2, 0].map((type) => (
+              <a
+                key={type}
+                href={href(type)}
+                aria-current={type === active ? "page" : undefined}
+              >
+                {tr(heads[type])}
+              </a>
+            ))}
           </nav>
           <div className="tools">
             <Preferences />
             <a
               className="fav"
+              aria-current={route === "saved" ? "page" : undefined}
               aria-label={tr("Նախընտրածներ") + " " + saved.length}
               href="#saved"
             >
@@ -249,9 +264,13 @@ function Shell({ children, current, route }) {
               }
             >
               <Plus />
-              {tr("Նոր հայտ")}
+              <span>{tr("Նոր հայտ")}</span>
             </button>
-            <a className="call" href="tel:+37491884000">
+            <a
+              className="call"
+              aria-label={tr("Զանգել") + " +374 91 884000"}
+              href="tel:+37491884000"
+            >
               <Phone />
               <span>+374 91 884000</span>
             </a>
@@ -912,11 +931,10 @@ function List({ f, favorites, mapMode }) {
         <>
           <label className="catalogOrder">
             {tr("Դասավորել")}
-            <select
+            <Choice
+              aria-label={tr("Դասավորել")}
               value={f.sort || ""}
-              onChange={(e) =>
-                (location.hash = dest(type, { ...f, sort: e.target.value }))
-              }
+              onChange={(e) => (location.hash = dest(type, { ...f, sort: e }))}
             >
               {Object.entries({
                 "": "Ըստ կատալոգի",
@@ -929,7 +947,7 @@ function List({ f, favorites, mapMode }) {
                   {tr(v)}
                 </option>
               ))}
-            </select>
+            </Choice>
           </label>
           <small>{tr("Ցանկի տվյալները՝ 29.12.2026։ Կոդերը տեղական են։")}</small>
         </>
@@ -1751,21 +1769,21 @@ function OwnerFields() {
       <div className="fields">
         <label>
           {tr("Գործարք")}
-          <select required>
-            <option>{tr("Վաճառք")}</option>
-            <option>{tr("Վարձակալություն")}</option>
-          </select>
+          <Choice aria-label={tr("Գործարք")} required>
+            <option value="Վաճառք">{tr("Վաճառք")}</option>
+            <option value="Վարձակալություն">{tr("Վարձակալություն")}</option>
+          </Choice>
         </label>
         <label>
           {tr("Գույքի տեսակ")}
-          <select required>
-            <option>{tr("Բնակարան")}</option>
-            <option>{tr("Տուն")}</option>
-            <option>{tr("Կոմերցիոն տարածք")}</option>
-            <option>{tr("Հողամաս")}</option>
-            <option>{tr("Թաունհաուս")}</option>
-            <option>{tr("Պենտհաուս")}</option>
-          </select>
+          <Choice aria-label={tr("Գույքի տեսակ")} required>
+            <option value="Բնակարան">{tr("Բնակարան")}</option>
+            <option value="Տուն">{tr("Տուն")}</option>
+            <option value="Կոմերցիոն տարածք">{tr("Կոմերցիոն տարածք")}</option>
+            <option value="Հողամաս">{tr("Հողամաս")}</option>
+            <option value="Թաունհաուս">{tr("Թաունհաուս")}</option>
+            <option value="Պենտհաուս">{tr("Պենտհաուս")}</option>
+          </Choice>
         </label>
         <label>
           {tr("Քաղաք և շրջան")}
@@ -1789,10 +1807,10 @@ function OwnerFields() {
         </label>
         <label>
           {tr("Արժույթ")}
-          <select defaultValue={symbol(0)}>
+          <Choice aria-label={tr("Արժույթ")} defaultValue={symbol(0)}>
             <option>֏</option>
             <option>$</option>
-          </select>
+          </Choice>
         </label>
       </div>
       <label>
@@ -2113,7 +2131,7 @@ function App() {
   return (
     <Locale.Provider value={prefs}>
       <context.Provider value={{ saved, toggle, open, recent, setRecent }}>
-        <Shell current={current} route={route}>
+        <Shell current={current} route={route} market={f.type}>
           <div key={hash} data-page={hash.slice(1) || "home"}>
             {path.split("/").length > 2 ||
             (!["item", "developer", "apartment", "plan", "calc"].includes(

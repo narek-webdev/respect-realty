@@ -1,3 +1,4 @@
+import { Choice } from "./Choice.jsx";
 import React, { useState, useMemo, useEffect } from "react";
 import {
   AreaChart,
@@ -310,19 +311,17 @@ function Ranking({ current, page }) {
             Միայն առանց արդյունքի
           </label>
         ) : (
-          <select
+          <Choice
             aria-label="Դասավորել ըստ"
             value={sorting[0].id}
-            onChange={(e) =>
-              sort([{ id: e.target.value, desc: e.target.value !== "title" }])
-            }
+            onChange={(id) => sort([{ id, desc: id !== "title" }])}
           >
             {columns.map((col) => (
               <option key={col.accessorKey} value={col.accessorKey}>
                 {col.header}
               </option>
             ))}
-          </select>
+          </Choice>
         )}
         <button
           className="ad-export"

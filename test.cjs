@@ -20,13 +20,13 @@ const code = buildSync({
 const mod = { exports: {} };
 new Function("module", "require", code)(mod, require);
 const { App, results, apartments, data } = mod.exports;
-const html = (hash) => {
+const renderShell = (hash) => {
   global.location = { hash };
-  return require("react-dom/server")
-    .renderToStaticMarkup(require("react").createElement(App))
-    .split("<main>")[1]
-    .split("</main>")[0];
+  return require("react-dom/server").renderToStaticMarkup(
+    require("react").createElement(App),
+  );
 };
+const html = (hash) => renderShell(hash).split("<main>")[1].split("</main>")[0];
 const cases = {
   "#request": "Փնտրում եմ",
   "#request?property=s101": "97000",
@@ -197,7 +197,18 @@ for (const language of ["hy", "en", "ru"]) {
       "#list?type=2&max=10",
       "#list?type=0&project=Անտառ",
     ]) {
-      const page = html(path);
+      const shell = renderShell(path);
+      assert.ok(!shell.includes("<select"), path);
+      const header = shell.split("</header>")[0];
+      assert.equal((header.match(/role="combobox"/g) || []).length, 2);
+      assert.ok(header.includes('class="rrFlag"'));
+      assert.ok(
+        header.includes('data-field="language" data-value="' + language + '"'),
+      );
+      assert.ok(
+        header.includes('data-field="currency" data-value="' + currency + '"'),
+      );
+      const page = shell.split("<main>")[1].split("</main>")[0];
       const body = visible(page);
       if (language !== "hy") {
         const leak = body.match(/.{0,25}[Ա-ֆ].{0,35}/g);

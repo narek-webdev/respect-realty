@@ -1,6 +1,6 @@
+import { Choice } from "./Choice.jsx";
 import React, { createContext, useContext, useState, useEffect } from "react";
 import messages from "./messages.json";
-import { ChevronDown } from "lucide-react";
 
 export const Locale = createContext(null);
 export const useLocale = () => useContext(Locale);
@@ -77,35 +77,28 @@ export function Preferences() {
   const { lang, setLang, currency, setCurrency, tr } = useLocale();
   return (
     <div className="preferences">
-      <label>
-        <select
-          aria-label={tr("Լեզու")}
-          value={lang}
-          onChange={(e) => setLang(e.target.value)}
-        >
-          {languages.map((code) => (
-            <option key={code} value={code} lang={code}>
-              {code.toUpperCase()}
-            </option>
-          ))}
-        </select>
-        <ChevronDown />
-      </label>
-      <label>
-        <select
-          aria-label={tr("Արժույթ")}
-          value={currency}
-          onChange={(e) => setCurrency(e.target.value)}
-        >
-          <option value="original">{tr("Սկզբնական")}</option>
-          <option>AMD</option>
-          <option>USD</option>
-        </select>
-        <span aria-hidden="true">
-          {currency === "original" ? "֏/$" : currency}
-        </span>
-        <ChevronDown />
-      </label>
+      <Choice
+        variant="language"
+        aria-label={tr("Լեզու")}
+        value={lang}
+        onChange={setLang}
+      >
+        {languages.map((code) => (
+          <option key={code} value={code} lang={code}>
+            {{ hy: "Հայերեն", en: "English", ru: "Русский" }[code]}
+          </option>
+        ))}
+      </Choice>
+      <Choice
+        variant="currency"
+        aria-label={tr("Արժույթ")}
+        value={currency}
+        onChange={setCurrency}
+      >
+        <option value="original">{tr("Սկզբնական")}</option>
+        <option value="AMD">AMD</option>
+        <option value="USD">USD</option>
+      </Choice>
     </div>
   );
 }
