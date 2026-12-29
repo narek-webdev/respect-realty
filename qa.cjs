@@ -365,6 +365,28 @@ async function check(engine) {
     await page.locator(".mapIndex button").first().click();
     await page.locator(".geoActions button").first().click();
     await page.locator(".mapIndex a").first().waitFor();
+
+    // Exercise mixed rows even if the route order or recent history changes.
+    await page.evaluate(() => {
+      const ids = JSON.stringify(["opus", "s101", "r101", "firdus", "s102"]);
+      localStorage.setItem("rr.recent", ids);
+      localStorage.setItem("respectFavorites", ids);
+    });
+    await page.goto("about:blank");
+    for (const route of ["recent", "saved"]) {
+      await page.goto(url + "#" + route);
+      const grid = page.locator('[data-page="' + route + '"] .grid');
+      await grid.locator(".projectCard").first().waitFor();
+      await grid.locator(".listingCard").first().waitFor();
+      for (const width of [768, 1024, 1440]) {
+        await page.setViewportSize({ width, height: 850 });
+        for (const issue of await page.evaluate(layoutAudit))
+          fail.push(
+            engine.name() + " mixed " + route + " " + width + " " + issue,
+          );
+        count++;
+      }
+    }
   } finally {
     summary.push(engine.name() + ": " + count + " page and viewport checks");
     await browser.close();

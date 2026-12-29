@@ -596,7 +596,7 @@ function Card({ p }) {
   if (p.code) return <UnitCard p={p} />;
   if (p.type) return <ListingCard p={p} />;
   return (
-    <article>
+    <article className="projectCard">
       <a href={linkTo(p)}>
         <div className="thumb">
           <img

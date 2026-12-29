@@ -1303,13 +1303,24 @@ button.address {
     grid-row: span 4;
     grid-template-rows: subgrid;
   }
-  .grid:not(.group .grid) article:not(.ucard, .listingCard) {
+  /* A project uses four tracks. Keep every sibling on the same row,
+     sharing the photo track but leaving listing details compact. */
+  .grid:not(.group .grid):has(> .projectCard) > .ucard {
+    grid-row: span 4;
+  }
+  .grid:not(.group .grid):has(> .projectCard) > .listingCard > a {
+    height: auto;
+  }
+  .grid:not(.group .grid):has(> .projectCard) .listingBody {
+    grid-row: span 3;
+  }
+  .grid:not(.group .grid):has(> .projectCard) > article:not(.ucard) {
     grid-row: span 4;
     display: grid;
     grid-template-rows: subgrid;
     row-gap: 0;
   }
-  .grid:not(.group .grid) article:not(.ucard, .listingCard) > a {
+  .grid:not(.group .grid):has(> .projectCard) > article:not(.ucard) > a {
     grid-row: span 4;
     display: grid;
     grid-template-rows: subgrid;
@@ -1317,7 +1328,7 @@ button.address {
     justify-content: stretch;
     align-items: start;
   }
-  .grid:not(.group .grid) article:not(.ucard, .listingCard) .copy {
+  .grid:not(.group .grid):has(> .projectCard) > article:not(.ucard) .copy {
     grid-row: span 3;
     display: grid;
     grid-template-rows: subgrid;
@@ -2181,7 +2192,8 @@ header .bar {
   opacity: 1;
 }
 
-/* Sale and rental listings */
+/* In mixed collections, projects and listings share the same frame. */
+.grid:has(> .listingCard) > .projectCard,
 .listingCard {
   border-radius: 18px;
   background: white;
@@ -2192,22 +2204,27 @@ header .bar {
     border-color 0.2s;
   container-type: inline-size;
 }
+.grid:has(> .listingCard) > .projectCard:is(:hover, :focus-within),
 .listingCard:is(:hover, :focus-within) {
   border-color: #cdb5b4;
   box-shadow: 0 7px 22px #49203016;
 }
+.grid:has(> .listingCard) > .projectCard > a,
 .listingCard > a {
   height: 100%;
   border-radius: inherit;
 }
+.grid:has(> .listingCard) > .projectCard .thumb,
 .listingCard .thumb {
   border-radius: 17px 17px 0 0;
 }
+.grid:has(> .listingCard) > .projectCard .thumb img,
 .listingCard .thumb img {
   display: block;
   aspect-ratio: 1.5;
   object-fit: cover;
 }
+.grid:has(> .listingCard) > .projectCard .like,
 .listingCard .like {
   top: 10px;
   right: 10px;
@@ -2228,6 +2245,7 @@ header .bar {
 .dealBadge.rental {
   background: #235653;
 }
+.grid:has(> .listingCard) > .projectCard .copy,
 .listingBody {
   padding: 10px 14px 12px;
 }
@@ -2305,6 +2323,7 @@ header .bar {
   margin: 3px 0 0 22px;
 }
 @container (max-width:255px) {
+  .grid:has(> .listingCard) > .projectCard .copy,
   .listingBody {
     padding: 9px;
   }
