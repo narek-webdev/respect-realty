@@ -140,7 +140,7 @@ function layoutAudit() {
       record("out of frame " + name(el));
   }
   for (const group of all(
-    ".bar,.tools,.tabs,.controls,.phoneDock,.serviceGrid,.marketPair,.newHead,.foot,.principles,.fields,.ranges,.shortcuts,.switchRow,.ad-kpis,.ad-plots,.ad-tabs,.filterBottom>div,.railTop,.renoActions,.seg,.menu",
+    ".listingPrice,.listingFacts,.bar,.tools,.tabs,.controls,.phoneDock,.serviceGrid,.marketPair,.newHead,.foot,.principles,.fields,.ranges,.shortcuts,.switchRow,.ad-kpis,.ad-plots,.ad-tabs,.filterBottom>div,.railTop,.renoActions,.seg,.menu",
   )) {
     const els = Array.from(group.children).filter(
       (e) => e.offsetWidth && getComputedStyle(e).position !== "absolute",
@@ -159,7 +159,8 @@ function layoutAudit() {
   }
   for (const [selector, parts] of [
     [".serviceGrid article", ["svg", "h3", "p", "a"]],
-    [".marketPair section", [".thumb", ".copy h3"]],
+    [".marketPair section", [".thumb", "h3"]],
+    [".grid > .listingCard", [".thumb", ".listingPrice", ".listingAddress"]],
     [".fields label", ["input:not([type=hidden]),.rrChoice"]],
     [".ranges label", ["input"]],
     [".page .grid>article:not(.ucard)", [".thumb", "h3", ".copy div"]],

@@ -27,6 +27,8 @@ import React, { useState as state, useEffect as effect, useRef } from "react";
 import { createRoot } from "react-dom/client";
 import {
   Heart,
+  DoorOpen,
+  Layers,
   HousePlus,
   PaintRoller,
   Sparkles,
@@ -527,9 +529,72 @@ function SearchBar({ initial = {}, compact = false, mapMode = false }) {
     </form>
   );
 }
+function ListingCard({ p }) {
+  const { tr, money } = useLocale();
+  const rental = p.type === 2;
+  return (
+    <article className="listingCard">
+      <a href={linkTo(p)}>
+        <div className="thumb">
+          <img
+            loading="lazy"
+            src={asset(p.cardImage || p.img)}
+            alt={tr(p.title)}
+          />
+          <b className={rental ? "dealBadge rental" : "dealBadge"}>
+            {tr(heads[p.type])}
+            {p.exclusive ? " · Exclusive" : ""}
+          </b>
+        </div>
+        <div className="listingBody">
+          <div className="listingPrice">
+            <h3>{money(p.price, p.type)}</h3>
+            <small>ID {p.id}</small>
+          </div>
+          <div className="listingAddress">
+            <MapPin aria-hidden="true" />
+            {tr(p.place)}, {tr(p.address)}
+          </div>
+          <div className="listingFacts">
+            <span>
+              <DoorOpen aria-hidden="true" />
+              <span>
+                {p.rooms} {tr("սենյակ")}
+              </span>
+            </span>
+            <span>
+              <Maximize aria-hidden="true" />
+              <span>
+                {p.area} {tr("մ²")}
+              </span>
+            </span>
+            <span>
+              <Layers aria-hidden="true" />
+              <span>
+                {p.floor != null
+                  ? p.floors
+                    ? p.floor + "/" + p.floors
+                    : p.floor
+                  : "—"}{" "}
+                {tr("հարկ")}
+              </span>
+            </span>
+          </div>
+          <div className="listingMeta">
+            <Building2 aria-hidden="true" />
+            {tr(p.kind)} · {tr(p.building)}
+          </div>
+          {rental && <small className="rentNote">{tr("Ժամկետը ճշտել")}</small>}
+        </div>
+      </a>
+      <Like p={p} />
+    </article>
+  );
+}
 function Card({ p }) {
   const { tr, money } = useLocale();
   if (p.code) return <UnitCard p={p} />;
+  if (p.type) return <ListingCard p={p} />;
   return (
     <article>
       <a href={linkTo(p)}>
@@ -539,43 +604,25 @@ function Card({ p }) {
             src={asset(p.cardImage || p.img)}
             alt={tr(p.title)}
           />
-          {p.type > 0 && (
-            <span>
-              {tr(heads[p.type])}
-              {p.exclusive ? " · Exclusive" : ""}
-            </span>
-          )}
         </div>
         <div className="copy">
           <h3>{p.price ? money(p.price, p.type) : tr(p.title)}</h3>
           <div>
             <MapPin />
             {tr(p.place)}
-            {p.type > 0 ? ", " + tr(p.address) : ""}
           </div>
-          {!p.type && (
-            <small>
-              {developers.find((d) => d.id === p.developer)?.title}{" "}
-              {p.year && " · " + p.year}
-              {p.id === "opus" && (
-                <>
-                  <br />
-                  {tr("Ցանկում")} · 47.65 {tr("մ²")} · {money(40000000, 0)} ·{" "}
-                  {money(40000000 / 47.65, 0)}/{tr("մ²")}
-                </>
-              )}
-            </small>
-          )}
-          {p.type > 0 && (
-            <small>
-              {p.rooms} {tr("սենյակ ·")} {p.area} {tr("մ² · ID")} {p.id} ·{" "}
-              {tr(p.building)} · {tr(p.kind)}{" "}
-              {p.floor
-                ? " · " + tr("Հարկ") + " " + p.floor + "/" + p.floors
-                : ""}
-              {p.type === 2 ? " " + tr("· Ժամկետը ճշտել") : ""}
-            </small>
-          )}
+
+          <small>
+            {developers.find((d) => d.id === p.developer)?.title}{" "}
+            {p.year && " · " + p.year}
+            {p.id === "opus" && (
+              <>
+                <br />
+                {tr("Ցանկում")} · 47.65 {tr("մ²")} · {money(40000000, 0)} ·{" "}
+                {money(40000000 / 47.65, 0)}/{tr("մ²")}
+              </>
+            )}
+          </small>
         </div>
       </a>
       <Like p={p} />

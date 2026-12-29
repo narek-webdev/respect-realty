@@ -1303,13 +1303,13 @@ button.address {
     grid-row: span 4;
     grid-template-rows: subgrid;
   }
-  .grid:not(.group .grid) article:not(.ucard) {
+  .grid:not(.group .grid) article:not(.ucard, .listingCard) {
     grid-row: span 4;
     display: grid;
     grid-template-rows: subgrid;
     row-gap: 0;
   }
-  .grid:not(.group .grid) article:not(.ucard) > a {
+  .grid:not(.group .grid) article:not(.ucard, .listingCard) > a {
     grid-row: span 4;
     display: grid;
     grid-template-rows: subgrid;
@@ -1317,7 +1317,7 @@ button.address {
     justify-content: stretch;
     align-items: start;
   }
-  .grid:not(.group .grid) article:not(.ucard) .copy {
+  .grid:not(.group .grid) article:not(.ucard, .listingCard) .copy {
     grid-row: span 3;
     display: grid;
     grid-template-rows: subgrid;
@@ -2179,4 +2179,139 @@ header .bar {
 }
 .rrChoice[data-field="district"]:disabled {
   opacity: 1;
+}
+
+/* Sale and rental listings */
+.listingCard {
+  border-radius: 18px;
+  background: white;
+  border: 1px solid var(--e);
+  box-shadow: 0 3px 12px #3d2b260a;
+  transition:
+    box-shadow 0.2s,
+    border-color 0.2s;
+  container-type: inline-size;
+}
+.listingCard:is(:hover, :focus-within) {
+  border-color: #cdb5b4;
+  box-shadow: 0 7px 22px #49203016;
+}
+.listingCard > a {
+  height: 100%;
+  border-radius: inherit;
+}
+.listingCard .thumb {
+  border-radius: 17px 17px 0 0;
+}
+.listingCard .thumb img {
+  display: block;
+  aspect-ratio: 1.5;
+  object-fit: cover;
+}
+.listingCard .like {
+  top: 10px;
+  right: 10px;
+  box-shadow: 0 2px 8px #28121b29;
+}
+.dealBadge {
+  position: absolute;
+  bottom: 11px;
+  left: 12px;
+  max-width: calc(100% - 24px);
+  border-radius: 8px;
+  padding: 5px 11px;
+  background: var(--w);
+  color: white;
+  font-size: 12px;
+  font-weight: 600;
+}
+.dealBadge.rental {
+  background: #235653;
+}
+.listingBody {
+  padding: 10px 14px 12px;
+}
+.listingPrice,
+.listingAddress,
+.listingMeta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.listingPrice {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 2px 6px;
+}
+.listingPrice h3 {
+  font-size: clamp(17px, 7.2cqw, 22px);
+  line-height: 1.3;
+  font-variant-numeric: tabular-nums;
+}
+.listingPrice small {
+  font-size: 11px;
+  color: #726560;
+  white-space: nowrap;
+}
+.listingAddress {
+  margin-top: 4px;
+  font-size: 14px;
+  line-height: 1.4;
+  align-items: flex-start;
+}
+.listingBody svg {
+  color: var(--w);
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+.listingAddress svg {
+  margin-top: 2px;
+}
+.listingFacts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 10px 0;
+  padding: 9px 0;
+  background: #faf6f4;
+  border-radius: 10px;
+}
+.listingFacts > span {
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  gap: 5px;
+  padding: 0 2px;
+  text-align: center;
+  font-size: clamp(12px, 4.6cqw, 14px);
+  line-height: 1.35;
+  font-weight: 600;
+}
+.listingFacts > span + span {
+  border-left: 1px solid #e7dcd7;
+}
+.listingFacts svg {
+  width: 19px;
+  height: 19px;
+  stroke-width: 1.8;
+}
+.listingMeta,
+.rentNote {
+  color: #655650;
+  font-size: 12px;
+}
+.rentNote {
+  display: block;
+  margin: 3px 0 0 22px;
+}
+@container (max-width:255px) {
+  .listingBody {
+    padding: 9px;
+  }
+  .listingAddress {
+    font-size: 13px;
+  }
+  .listingFacts > span {
+    font-size: 11px;
+  }
 }

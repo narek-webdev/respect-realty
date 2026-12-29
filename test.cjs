@@ -324,6 +324,33 @@ assert.deepEqual(list({ type: 0, developer: "ARM Construct", year: "2031" }), [
   "opus",
   "address",
 ]);
+for (const type of [1, 2]) {
+  const catalog = html("#list?type=" + type);
+  const listings = data.filter((p) => p.type === type);
+  const cards = catalog
+    .split('<article class="listingCard">')
+    .slice(1)
+    .map((part) => part.split("</article>")[0]);
+  assert.equal(cards.length, listings.length);
+  for (const p of listings) {
+    const card = cards.find((item) =>
+      item.includes('href="#item/' + p.id + '"'),
+    );
+    assert.ok(card, p.id);
+    assert.ok(card.includes("ID " + p.id));
+    assert.equal(card.includes('class="rentNote"'), type === 2);
+    const facts = card.split('class="listingFacts">')[1].split("</div>")[0];
+    assert.equal(facts.match(/<svg/g)?.length, 3);
+    assert.ok(
+      facts.includes(p.rooms + " սենյակ") && facts.includes(p.area + " մ²"),
+    );
+    assert.ok(
+      facts.includes(
+        (p.floor == null ? "—" : p.floor + "/" + p.floors) + " հարկ",
+      ),
+    );
+  }
+}
 assert.ok(!html("#list?type=1").includes("#item/2791"));
 assert.equal(new Set(data.map((x) => x.id)).size, data.length);
 assert.deepEqual(
