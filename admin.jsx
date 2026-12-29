@@ -314,7 +314,8 @@ function Ranking({ current, page }) {
             />
             Միայն առանց արդյունքի
           </label>
-        ) : (
+        ) : null}
+        <div className={query ? "ad-mobile-sort" : "ad-sort"}>
           <Choice
             aria-label="Դասավորել ըստ"
             value={sorting[0].id}
@@ -326,7 +327,16 @@ function Ranking({ current, page }) {
               </option>
             ))}
           </Choice>
-        )}
+          <button
+            className="ad-direction"
+            aria-label={
+              desc ? "Դասավորել աճման կարգով" : "Դասավորել նվազման կարգով"
+            }
+            onClick={() => sort([{ id, desc: !desc }])}
+          >
+            {desc ? <ArrowDown /> : <ArrowUp />}
+          </button>
+        </div>
         <button
           className="ad-export"
           onClick={() => download(rows, columns, current)}
@@ -389,7 +399,7 @@ function Ranking({ current, page }) {
             {rows.map((r) => (
               <tr key={r.id || r.link}>
                 {columns.map((c) => (
-                  <td key={c.accessorKey}>
+                  <td key={c.accessorKey} data-label={c.header}>
                     {c.cell({
                       row: { original: r },
                       getValue: () => r[c.accessorKey],

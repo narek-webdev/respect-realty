@@ -2868,3 +2868,462 @@ header nav a:not(:hover):not([aria-current="page"]),
 .grid:not(:has(> .projectCard, > .ucard)) > .listingCard .listingAddress {
   flex: 1;
 }
+
+/* Catalogue and map */
+.marketShort,
+.trayToggle,
+.foot .footToggle,
+.swipeHint,
+.ad-mobile-sort {
+  display: none;
+}
+.catalogHeading,
+.resultBar,
+.catalogOrder,
+.galleryTools,
+.requestProperty,
+.ad-sort {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+.catalogHeading,
+.resultBar {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+}
+.catalogHeading h1,
+.catalogHeading .shelfLinks,
+.resultBar p {
+  margin: 0;
+}
+.catalogOrder .rrChoice {
+  width: 245px;
+}
+.catalogPage .compact {
+  margin: 0 0 16px;
+  padding: 0 20px 16px;
+}
+.compact .tabs button {
+  height: 52px;
+}
+.compact .controls {
+  margin-top: 14px;
+}
+.mapBlock,
+.mapSplit {
+  scroll-margin-top: 105px;
+}
+.mapTray,
+.mapSplit > div {
+  min-width: 0;
+}
+.mapSplit .mapIndex > div,
+.mapSplit[data-unavailable="true"] .mapIndex > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 6px;
+  padding: 10px;
+}
+.mapIndex > div > button {
+  justify-content: flex-start;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.mapIndex > div > a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--w);
+  font-size: 13px;
+  font-weight: 700;
+}
+.geo .numberPin.clustered.chosen {
+  background: #5d5143 !important;
+  color: white !important;
+  box-shadow: 0 0 0 4px #ffffffc9;
+}
+.geo .numberPin:not(.clustered) {
+  border-radius: 10px;
+  min-width: 36px;
+}
+.mapThumb b {
+  width: 29px;
+  border-radius: 8px;
+}
+.explore > p {
+  font-size: 0.85rem;
+  margin: 10px 0;
+}
+.galleryTools {
+  margin-top: 6px;
+}
+.galleryTools .mini {
+  min-width: 0;
+  flex: 1;
+}
+.galleryTools .mini button {
+  flex: none;
+}
+.photoGridButton,
+.gridReturn {
+  border: 1px solid var(--e);
+  border-radius: 12px;
+  gap: 6px;
+  padding: 0 12px;
+  min-height: 48px;
+  font-weight: 600;
+  color: var(--w);
+}
+.photoGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 210px), 1fr));
+  gap: 10px;
+}
+.photoGrid button {
+  border-radius: 12px;
+  overflow: hidden;
+}
+.photoGrid img {
+  width: 100%;
+  aspect-ratio: 4/3;
+  height: auto;
+  object-fit: cover;
+}
+.photoGrid [aria-pressed="true"] {
+  outline: 3px solid var(--w);
+  outline-offset: 2px;
+}
+.gridReturn {
+  margin: 14px auto;
+}
+.verifyProperty {
+  font-size: 0.87rem;
+  color: var(--d);
+}
+.requestProperty {
+  padding: 14px;
+  background: #faf8f5;
+  border: 1px solid var(--e);
+  border-radius: 16px;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+}
+.requestProperty img {
+  width: 84px;
+  height: 68px;
+  border-radius: 10px;
+  object-fit: cover;
+}
+.requestProperty span {
+  flex: 1 1 150px;
+}
+.requestProperty small {
+  display: block;
+  margin-top: 4px;
+}
+.requestLayout .briefForm {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.briefForm .reqNote {
+  grid-column: 1/-1;
+}
+.methods button[aria-pressed="true"] b {
+  font-size: 1.28em;
+  display: block;
+}
+.footItems {
+  display: grid;
+  justify-items: start;
+  gap: 10px;
+}
+.returnTop {
+  position: fixed;
+  right: 18px;
+  bottom: 20px;
+  background: white;
+  color: var(--w);
+  border: 1px solid var(--e);
+  border-radius: 50%;
+  width: 46px;
+  height: 46px;
+  box-shadow: 0 4px 18px #221b1420;
+  z-index: 6;
+}
+.voices article strong {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.voices article strong > span {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: #eee6da;
+  color: var(--w);
+  font-size: 14px;
+}
+:is(.devTile, .devLogo):is(
+    [data-brand="arm-construct"],
+    [data-brand="art-residence"]
+  ) {
+  background: #2d3748;
+}
+.ad-direction {
+  min-width: 44px;
+  border: 1px solid var(--e);
+  border-radius: 10px;
+}
+@media (max-width: 768px) {
+  .ad .ad-scroll :is(table, tbody, tr) {
+    display: block;
+    width: 100%;
+    min-width: 0;
+  }
+  .ad .ad-scroll thead {
+    display: none;
+  }
+  .ad .ad-scroll tr {
+    border: 1px solid var(--e);
+    border-radius: 14px;
+    padding: 10px 14px;
+    margin-bottom: 12px;
+  }
+  .ad .ad-scroll td[data-label] {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    min-width: 0;
+    width: auto;
+    max-width: none;
+    padding: 8px 0;
+    position: static;
+  }
+  .ad .ad-scroll td[data-label]:not(:first-child):before {
+    content: attr(data-label);
+    font-weight: 400;
+    text-align: left;
+    color: var(--d);
+  }
+  .ad .ad-scroll td:first-child {
+    font-weight: 700;
+  }
+  .ad .ad-scroll td:last-child {
+    border: 0;
+  }
+  .ad .ad-mobile-sort,
+  .ad .ad-sort {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    max-width: 100%;
+  }
+  .ad .ad-rank-head .rrChoice {
+    flex: 1;
+    min-width: 0;
+  }
+  .mapSplit[data-unavailable="false"] .trayToggle {
+    display: flex;
+    width: 100%;
+    gap: 8px;
+    font-weight: bold;
+    min-height: 44px;
+  }
+  .trayToggle[aria-expanded="true"] svg {
+    transform: rotate(180deg);
+  }
+  .mapSplit[data-unavailable="false"]
+    .mapTray[data-expanded="false"]
+    .mapIndex
+    > div:not(.chosen) {
+    display: none;
+  }
+  .mapSplit .geo {
+    height: clamp(310px, 48vh, 520px);
+  }
+  .swipeHint {
+    display: block;
+    font-size: 13px;
+    margin: 8px 0;
+  }
+}
+@media (max-width: 650px) {
+  .catalogHeading {
+    gap: 6px;
+    margin-bottom: 12px;
+    flex-wrap: nowrap;
+  }
+  .catalogHeading h1 {
+    font-size: clamp(16px, 4.7vw, 23px);
+    overflow-wrap: anywhere;
+  }
+  .catalogHeading .shelfLinks a:not(.mapToggle),
+  .compact .mobMarket,
+  .compact .controls :is(.price, .find),
+  .compact .marketName,
+  .catalogOrder > span {
+    display: none;
+  }
+  .catalogHeading .mapToggle {
+    padding: 0 8px;
+    font-size: 13px;
+    gap: 4px;
+  }
+  .catalogPage .compact {
+    padding: 0 10px 10px;
+    border-radius: 14px;
+    margin-bottom: 10px;
+  }
+  .compact .tabs {
+    display: flex;
+    gap: 6px;
+  }
+  .compact .tabs button,
+  .compact .tabs button svg,
+  .compact .marketShort {
+    display: flex;
+  }
+  .compact .tabs button {
+    font-size: clamp(10px, 2.8vw, 14px);
+    height: 60px;
+    gap: 4px;
+    padding: 4px 0 0;
+  }
+  .compact .controls {
+    grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+    gap: 6px;
+    margin-top: 10px;
+  }
+  .compact .loc .pickList {
+    width: min(360px, calc(100vw - 58px));
+  }
+  .compact .controls .loc {
+    grid-column: auto;
+  }
+  .compact .controls :is(.loc, .extra, .picker > button) {
+    padding-inline: 6px;
+    font-size: 13px;
+    gap: 5px;
+    min-height: 44px;
+    height: 46px;
+  }
+  .resultBar {
+    gap: 6px;
+    margin: 12px 0;
+    font-size: 13px;
+  }
+  .catalogOrder .rrChoice {
+    width: min(56vw, 220px);
+  }
+  .catalogOrder .rrChoice button {
+    font-size: 12px;
+  }
+  dialog.filterDialog {
+    position: fixed;
+    inset: auto 0 0;
+    margin: 0;
+    width: 100%;
+    max-width: 100%;
+    border-radius: 22px 22px 0 0;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .menu a {
+    padding: 6px 0;
+    font-size: 14px;
+  }
+  .phoneDock[data-property="true"] {
+    grid-template-columns: 0.8fr 1fr 1.65fr;
+    padding-inline: 8px;
+  }
+  .phoneDock[data-property="true"] button {
+    padding: 5px 8px;
+    font-size: 12px;
+  }
+  body:has(.phoneDock) .returnTop {
+    bottom: calc(80px + env(safe-area-inset-bottom));
+  }
+  .photoGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .requestLayout .briefForm {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .foot {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+  }
+  .foot .brand {
+    margin-bottom: 14px;
+  }
+  .foot :is(.footGroup, .footContact) {
+    width: 100%;
+    gap: 0;
+    border-top: 1px solid var(--e);
+  }
+  .foot :is(.footGroup, .footContact) > b,
+  .footToggle[aria-expanded="false"] + .footItems {
+    display: none;
+  }
+  .foot .footToggle {
+    display: flex;
+    justify-content: space-between;
+    width: 100%;
+    min-height: 48px;
+    font-weight: 700;
+  }
+  .footToggle[aria-expanded="true"] svg {
+    transform: rotate(180deg);
+  }
+  .footItems {
+    gap: 0;
+    padding-bottom: 10px;
+  }
+  .serviceGrid,
+  .voices > div {
+    display: grid;
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: min(84vw, 380px);
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    gap: 12px;
+    padding-bottom: 8px;
+    scrollbar-width: thin;
+  }
+  .serviceGrid article,
+  .voices > div > article {
+    scroll-snap-align: start;
+    min-width: 0;
+  }
+}
+.resultBar .catalogOrder {
+  margin: 0;
+}
+.verifyProperty {
+  display: block;
+  margin: 10px 0;
+  line-height: 1.5;
+}
+@media (max-width: 420px) {
+  .compact .extra[data-active="true"] > svg {
+    display: none;
+  }
+  .compact .controls .extra[data-active="true"] {
+    font-size: 12px;
+    flex-wrap: nowrap;
+    padding-inline: 3px;
+  }
+  .compact .controls .loc {
+    padding: 0;
+  }
+}

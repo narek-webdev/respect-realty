@@ -187,6 +187,7 @@ export function Payments({ loan, rate, years, type, price, down }) {
       <h2>
         {tr("Վճարումների գրաֆիկ ·")} {rows.length} {tr("ամիս")}
       </h2>
+      <p className="swipeHint">{tr("Սահեցրեք աղյուսակը հորիզոնական")} ↔</p>
       <div
         className="scrollTable"
         tabIndex={0}

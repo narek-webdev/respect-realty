@@ -28,12 +28,14 @@ const renderShell = (hash) => {
 };
 const html = (hash) => renderShell(hash).split("<main>")[1].split("</main>")[0];
 const cases = {
+  "#request?service=contact": "Հաղորդագրություն",
+  "#request?service=renovation": "Ցանկալի աշխատանքներ",
   "#request": "Փնտրում եմ",
-  "#request?property=s101": "97000",
+  "#request?property=s101": "97 000 $",
   "#list?type=1": "#item/s101",
   "#list?type=2": "#item/636",
   "#calc": "Հիփոթեքային հաշվիչ",
-  "#calc/2791": "225000",
+  "#calc/2791": "225 000",
 
   "#recent": "Վերջերս դիտված գույքեր",
   "#map?type=0": "Որոնել այս հատվածում",
@@ -46,8 +48,8 @@ const cases = {
   "#item/antar": "Ճշտել տարբերակները",
   "#apartment/c1-02": "#calc/c1-02",
   "#plan/opus-c1": "#apartment/c1-02",
-  "#calc/c1-02": "40000000",
-  "#calc/opus": "40000000",
+  "#calc/c1-02": "40 000 000",
+  "#calc/opus": "40 000 000",
   "#list?type=0&view=units": "#apartment/c1-02",
   "#list?type=0&code=C1-02": "#apartment/c1-02",
   "#list?type=1&code=S101": "#item/s101",
@@ -86,7 +88,7 @@ for (const [f, expected] of [
     results(data, sample, f).map((p) => p.id),
     expected,
   );
-console.log("32 rendered routes and 8 search cases passed");
+console.log(Object.keys(cases).length + " rendered routes and 8 search cases passed");
 
 const market = {};
 new Function(
@@ -468,7 +470,23 @@ for (const row of snapshot) {
 }
 assert.ok(html("#list?view=units&sold=1").includes("DEMO-03"));
 assert.ok(!html("#list?view=units").includes("DEMO-03"));
-assert.ok(html("#request?property=636").includes('value="900"'));
+for (const suffix of [
+  "property=s101",
+  "service=contact",
+  "service=renovation",
+]) {
+  const form = html("#request?" + suffix);
+  assert.match(form, /class="briefForm"/);
+  assert.doesNotMatch(form, /data-field="(intent|region|deal)"/);
+  assert.equal(
+    /<textarea[^>]*required/.test(form),
+    suffix === "service=contact",
+  );
+  assert.equal(form.includes('name="area"'), suffix === "service=renovation");
+}
+assert.match(html("#request"), /data-field="intent"/);
+assert.match(html("#item/s101"), /class="photoGridButton"/);
+assert.ok(html("#request?property=636").includes("900 $"));
 assert.ok(html("#request?service=renovation").includes("Վերանորոգման հայտ"));
 console.log(
   "68 source records, 179 photos, request context, demo statuses and marker grouping passed",

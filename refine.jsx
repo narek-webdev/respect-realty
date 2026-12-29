@@ -20,7 +20,7 @@ import {
 } from "./catalog.js";
 import { normalizeCode } from "./market.js";
 
-export function Picker({ field, value, change, quick = false }) {
+export function Picker({ field, value, change, quick = false, onDone }) {
   const { tr } = useLocale(),
     root = useRef(),
     trigger = useRef(),
@@ -172,9 +172,10 @@ export function Picker({ field, value, change, quick = false }) {
               onClick={() => {
                 close();
                 trigger.current.focus();
+                onDone?.();
               }}
             >
-              {tr("Պատրաստ է")}
+              {tr(onDone ? "Կիրառել" : "Պատրաստ է")}
             </button>
           </div>
         </div>

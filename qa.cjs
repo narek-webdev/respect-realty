@@ -8,6 +8,8 @@ const routes = [
   "home",
   "request",
   "request?property=s101",
+  "request?service=contact",
+  "request?service=renovation",
   "item/s101",
   "item/r119",
   "list?type=1&sort=areaDesc",
@@ -152,11 +154,25 @@ function layoutAudit() {
       record("tall " + name(el));
   }
   for (const el of all(
-    "header .bar>*,.phoneDock>*,.serviceGrid article,.marketPair section,dialog[open],.ad-top .ad-wrap>*",
+    "header .bar>*,.phoneDock>*,.serviceGrid,.voices>div,.marketPair section,dialog[open],.ad-top .ad-wrap>*",
   )) {
     const r = bounds(el);
     if (r.width && (r.left < -1 || r.right > innerWidth + 1))
       record("out of frame " + name(el));
+  }
+  // Cards in swipeable rows must fit inside the visible track at every snap point.
+  for (const track of all(".serviceGrid,.voices>div")) {
+    const swipe = getComputedStyle(track).overflowX === "auto";
+    for (const card of track.querySelectorAll("article")) {
+      const r = bounds(card);
+      if (
+        swipe
+          ? r.width > track.clientWidth + 1 ||
+            getComputedStyle(card).scrollSnapAlign === "none"
+          : r.left < -1 || r.right > innerWidth + 1
+      )
+        record("unreachable card " + name(card));
+    }
   }
   for (const group of all(
     ".listingPrice,.listingFacts,.bar,.tools,.tabs,.controls,.phoneDock,.serviceGrid,.marketPair,.newHead,.foot,.principles,.fields,.ranges,.shortcuts,.switchRow,.ad-kpis,.ad-plots,.ad-tabs,.filterBottom>div,.railTop,.renoActions,.seg,.menu",
